@@ -10,6 +10,13 @@ authors:
 repository-code: "https://github.com/tomarp/neurosync-platform"
 url: "https://neurosync.ptomar.com"
 doi: 10.5281/zenodo.19356073
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24793961
+    description: "Version 2.0.0"
+  - type: doi
+    value: 10.5281/zenodo.19356074
+    description: "Version 1.0.0, the study-period version used for data collection"
 license: MIT
 version: 2.0.0
 date-released: 2026-12-03

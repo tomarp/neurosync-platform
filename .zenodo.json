@@ -2,7 +2,8 @@
   "title": "NEUROSYNC Platform",
   "upload_type": "software",
   "license": "MIT",
-  "description": "<p>Browser-based runner for multimodal human-building experiments, developed for the NEUROSYNC study of auditory stimulation under chromatic ambient lighting.</p><p>Version 2.0.0 is a single-page application driven by protocol files. It presents instructions, built-in questionnaires, timed stages and audio or image task blocks; records every stage, trial, stimulus, response and operator action with UTC and monotonic time; and exports each session as JSON and CSV. The included protocol reproduces the NEUROSYNC data-collection procedure (150 s acclimation, 300 s eyes-open baseline, two blocks of ten 60 s trials with 10 Hz and 40 Hz binaural-beat background audio, entry and post-task surveys). Data stay in the browser until exported; the application works offline.</p><p>Live: https://neurosync.ptomar.com. Earlier versions (v1.x) are the static page sequence; see docs/version-history.md.</p>",
+  "language": "eng",
+  "description": "<p>Browser-based experiment platform for multimodal human-building experiments, developed for the NEUROSYNC study of auditory stimulation under chromatic ambient lighting.</p><p>The platform is a single-page web application driven by protocol files. It presents instructions, built-in questionnaires, timed stages and audio or image task blocks. It records every stage, trial, stimulus, response and operator action with UTC and monotonic timestamps, and exports each session as JSON and CSV. It also offers session setup with participant-ID validation, automatic time-of-day stratum, resume after reload, operator controls (pause, resume, skip, note, abort), a demo mode and offline use. Data stay in the browser until exported.</p><p>The included protocol <code>neurosync-2025</code> reproduces the NEUROSYNC data-collection procedure: entry survey, 150 s acclimation, 300 s eyes-open resting baseline, a verbal-semantic block and a visuospatial block of ten 60 s trials each with 10 Hz and 40 Hz binaural-beat background audio, and a post-task survey after each block.</p><p>The NEUROSYNC sessions (February&ndash;March 2025) were run with the study-period static pages, archived as v1.0.0 (<a href=\"https://doi.org/10.5281/zenodo.19356074\">https://doi.org/10.5281/zenodo.19356074</a>). See <code>docs/version-history.md</code> and <code>CHANGELOG.md</code> for the changes in each version.</p><p>Live application: <a href=\"https://neurosync.ptomar.com\">https://neurosync.ptomar.com</a>. Source code: <a href=\"https://github.com/tomarp/neurosync-platform\">https://github.com/tomarp/neurosync-platform</a>.</p>",
   "creators": [
     {
       "name": "Tomar, Puneet",
@@ -13,37 +14,57 @@
   "keywords": [
     "auditory stimulation",
     "chromatic ambient lighting",
+    "binaural beats",
     "experiment runner",
     "web application",
     "human-building interaction",
     "event logging",
-    "multimodal protocol"
+    "multimodal protocol",
+    "NEUROSYNC"
+  ],
+  "grants": [
+    {
+      "id": "10.13039/501100000780::101073357"
+    }
+  ],
+  "communities": [
+    {
+      "identifier": "eu"
+    },
+    {
+      "identifier": "music-dn"
+    }
   ],
   "related_identifiers": [
     {
-      "identifier": "https://github.com/tomarp/neurosync-platform",
-      "relation": "isSupplementTo",
-      "scheme": "url"
-    },
-    {
-      "identifier": "https://neurosync.ptomar.com",
-      "relation": "isDocumentedBy",
-      "scheme": "url"
-    },
-    {
       "identifier": "10.17504/protocols.io.rm7vz4e52lx1/v1",
-      "relation": "isSupplementTo",
-      "scheme": "doi"
+      "relation": "isDocumentedBy",
+      "scheme": "doi",
+      "resource_type": "publication-other"
     },
     {
       "identifier": "10.5281/zenodo.20733804",
       "relation": "isSupplementTo",
-      "scheme": "doi"
+      "scheme": "doi",
+      "resource_type": "dataset"
     },
     {
       "identifier": "https://github.com/tomarp/neurosync",
       "relation": "isSupplementTo",
-      "scheme": "url"
+      "scheme": "url",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "https://github.com/tomarp/neurosync-platform/blob/main/docs/version-history.md",
+      "relation": "isDocumentedBy",
+      "scheme": "url",
+      "resource_type": "other"
+    },
+    {
+      "identifier": "https://neurosync.ptomar.com",
+      "relation": "isSupplementTo",
+      "scheme": "url",
+      "resource_type": "software"
     }
   ],
   "version": "2.0.0"

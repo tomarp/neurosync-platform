@@ -8,6 +8,7 @@ with their own devices; the record supports aligning them.
 
 - **Live:** https://neurosync.ptomar.com
 - **Software archive (all versions):** https://doi.org/10.5281/zenodo.19356073
+  (v2.0.0: https://doi.org/10.5281/zenodo.24793961; v1.0.0, used for data collection: https://doi.org/10.5281/zenodo.19356074)
 - **Study protocol:** https://doi.org/10.17504/protocols.io.rm7vz4e52lx1/v1
 - **Study dataset:** https://doi.org/10.5281/zenodo.20733804
 - **Analysis code and results:** https://github.com/tomarp/neurosync
