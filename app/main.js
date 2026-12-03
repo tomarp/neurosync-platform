@@ -8,16 +8,13 @@ import { timeClusterFor } from "./core/time-cluster.js";
 import { createRecord, logEvent } from "./core/record.js";
 import { buildExports } from "./core/export.js";
 import { createStore, makeSessionId } from "./core/store.js";
+import { siteHeader, siteFooter } from "./ui/site.js";
+import { projectPage } from "./project.js";
+import { LINKS as INFO_LINKS, PROJECT_FULL } from "./info.js";
 
 export const APP = { name: "NEUROSYNC experiment platform", version: "2.0.0" };
 const DEFAULT_PROTOCOL = "protocols/neurosync-2025.json";
-const LINKS = {
-  protocol: "https://doi.org/10.17504/protocols.io.rm7vz4e52lx1/v1",
-  dataset: "https://doi.org/10.5281/zenodo.20733804",
-  software: "https://doi.org/10.5281/zenodo.19356073",
-  source: "https://github.com/tomarp/neurosync-platform",
-  analysis: "https://github.com/tomarp/neurosync-project",
-};
+const LINKS = { ...INFO_LINKS, analysis: INFO_LINKS.project };
 
 const clock = { now: () => Date.now(), monotonic: () => performance.now() };
 const params = new URLSearchParams(location.search);
@@ -58,12 +55,7 @@ function environment() {
 
 // --- views -------------------------------------------------------------------------------------
 
-function topbar() {
-  return el("header", { class: "topbar" },
-    el("a", { class: "brand", href: "./" },
-      el("img", { src: "visuals/logo/neurosync-logo-compact-dark.svg", alt: "NEUROSYNC" })),
-    el("span", { class: "topbar__version" }, `Platform v${APP.version}`));
-}
+const topbar = () => siteHeader("platform", APP.version);
 
 function aboutPanel(protocol) {
   const minutes = Math.round(timedDurationSeconds(protocol) / 60);
@@ -160,6 +152,7 @@ function setupForm(protocol, surveys) {
 async function renderHome() {
   runner = null;
   document.body.classList.remove("is-running");
+  document.title = "NEUROSYNC experiment platform · Multisensory experiments in the browser";
   mount(app, topbar(), el("main", { class: "home" }, el("p", {}, "Loading protocol…")));
   const path = params.get("protocol") ?? DEFAULT_PROTOCOL;
   let loaded;
@@ -180,11 +173,10 @@ async function renderHome() {
     el("section", { class: "hero" },
       el("h1", {}, "NEUROSYNC experiment platform"),
       el("p", { class: "tagline" }, "Multisensory experiments in the browser · NEUROSYNC: Neurophysiological Synchronization in Multisensory Environments"),
-      el("p", { class: "lead" }, "Browser-based runner for multimodal human-building experiments: auditory stimulation, cognitive tasks and surveys under controlled ambient conditions, with a timestamped record of every session.")),
+      el("p", { class: "lead" }, "Browser-based runner for multimodal human-building experiments: auditory stimulation, cognitive tasks and surveys under controlled ambient conditions, with a timestamped record of every session. ",
+        "It ran the ", el("a", { href: "#/project" }, "NEUROSYNC study"), ".")),
     el("div", { class: "home-grid" }, setupForm(protocol, surveys), aboutPanel(protocol)),
-    sessionsPanel((id) => resumeSession(id, protocol, surveys)),
-    el("footer", { class: "footer" },
-      el("p", {}, `${APP.name} v${APP.version} · MIT License · Environmental Applied Physics Laboratory (CIRIAF), University of Perugia · Funded by the EU Horizon Europe MSCA Doctoral Network MuSIC (GA 101073357).`))));
+    sessionsPanel((id) => resumeSession(id, protocol, surveys))), siteFooter(APP.version));
 }
 
 function startSession({ protocol, surveys, mode, setup, checklist }) {
@@ -264,7 +256,7 @@ function renderDone(record) {
         el("button", { class: "button button--small", type: "button", dataset: { file: name }, onclick: () => download(name, files[name], name.endsWith(".json") ? "application/json" : "text/csv") }, name)))),
       el("div", { class: "actions" },
         el("button", { class: "button button--primary", type: "button", onclick: () => exportAll(record) }, "Export all files"),
-        el("button", { class: "button", type: "button", onclick: () => renderHome() }, "Back to start")))));
+        el("button", { class: "button", type: "button", onclick: () => renderHome() }, "Back to start"))), siteFooter(APP.version)));
 }
 
 // --- global listeners --------------------------------------------------------------------------
@@ -289,4 +281,27 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
   navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 
-renderHome();
+// --- pages -------------------------------------------------------------------------------------
+
+function renderProject() {
+  runner = null;
+  document.body.classList.remove("is-running");
+  document.title = `NEUROSYNC · ${PROJECT_FULL}`;
+  mount(app, siteHeader("project", APP.version), projectPage(), siteFooter(APP.version));
+}
+
+/** "#/platform" opens the platform; any other address shows the project page. Platform parameters open the platform. */
+function currentPage() {
+  if (/^#\/?platform/.test(location.hash)) return "platform";
+  if (!location.hash && (params.has("protocol") || params.has("speed"))) return "platform";
+  return "project";
+}
+
+function render() {
+  if (runner && runner.record.session.status === "running") return;   // never leave a running session
+  if (currentPage() === "platform") renderHome(); else renderProject();
+  window.scrollTo(0, 0);
+}
+
+window.addEventListener("hashchange", render);
+render();

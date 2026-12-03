@@ -96,3 +96,29 @@ test("an unfinished session can be resumed after a reload", async ({ page }) => 
   });
   expect(types).toContain("session_resume");
 });
+
+test("the project page is the landing page and the header toggles between project and platform", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".page-toggle__item.is-active")).toHaveText("Project");
+  await expect(page.getByRole("heading", { name: "One visit, one fixed sequence" })).toBeVisible();
+  await expect(page.locator(".site-footer")).toContainText("University of Perugia");
+  await expect(page.locator(".site-footer")).toContainText("101073357");
+  await expect(page.locator(".site-footer")).not.toContainText("Denmark");
+  await page.locator(".page-toggle").getByRole("link", { name: "Platform" }).click();
+  await expect(page).toHaveURL(/#\/platform$/);
+  await expect(page.getByRole("heading", { name: "NEUROSYNC experiment platform" })).toBeVisible();
+  await expect(page.locator(".page-toggle__item.is-active")).toHaveText("Platform");
+  await page.locator(".page-toggle").getByRole("link", { name: "Project" }).click();
+  await expect(page.locator(".page-toggle__item.is-active")).toHaveText("Project");
+});
+
+test("page screenshots for review", async ({ page }) => {
+  for (const [name, url, width] of [["project-desktop", "/", 1280], ["platform-desktop", "/#/platform", 1280], ["project-mobile", "/", 390], ["platform-mobile", "/#/platform", 390]]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(url);
+    await page.waitForLoadState("networkidle");
+    await page.screenshot({ path: `screenshots/${name}.png`, fullPage: true });
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow, `${name} is wider than the screen`).toBeLessThanOrEqual(0);
+  }
+});

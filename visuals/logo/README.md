@@ -15,5 +15,7 @@ conditions (red and blue arcs), rhythmic auditory stimulation (ticks) and a
 synchronisation wave through the centre. The lettering is converted to outlines
 from the Sora typeface (SIL Open Font License 1.1), so the files need no fonts.
 
-The logo files are covered by the repository's MIT licence. The EU, Horizon,
-MuSIC and University of Perugia logos in this folder belong to their owners.
+The NEUROSYNC logo files are covered by the repository's MIT licence. The
+logos in `partners/` (University of Perugia, MuSIC, Marie Skłodowska-Curie
+Actions, Funded by the European Union) belong to their owners and are shown
+for affiliation and funding acknowledgement only.
