@@ -1,0 +1,19 @@
+# NEUROSYNC logo
+
+| File | Use |
+|---|---|
+| `neurosync-mark.svg` | Symbol on its tile: favicon, app icon, avatars |
+| `neurosync-mark-maskable.svg` | Full-bleed symbol with safe-zone padding (maskable app icons) |
+| `neurosync-logo-dark.svg` | Horizontal logo for dark backgrounds |
+| `neurosync-logo-light.svg` | Horizontal logo for light backgrounds |
+| `neurosync-logo-compact-dark.svg`, `neurosync-logo-compact-light.svg` | Symbol and name without the tagline, for small sizes (site header) |
+| `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png` | Raster app icons |
+| `../../docs/images/social-preview.png` | GitHub social preview (1280 × 640) |
+
+The symbol shows the test room (concentric rings), the two chromatic lighting
+conditions (red and blue arcs), rhythmic auditory stimulation (ticks) and a
+synchronisation wave through the centre. The lettering is converted to outlines
+from the Sora typeface (SIL Open Font License 1.1), so the files need no fonts.
+
+The logo files are covered by the repository's MIT licence. The EU, Horizon,
+MuSIC and University of Perugia logos in this folder belong to their owners.
