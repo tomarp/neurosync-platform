@@ -127,11 +127,24 @@ body[data-light="blue"] .hero__glow { background: radial-gradient(55% 45% at 50%
 @keyframes flow { to { stroke-dashoffset: -56; } }
 @keyframes pulse { 50% { transform: scale(1.25); } }
 
+@media (max-width: 680px) {
+  .hero--full { padding-bottom: 2.5rem; }
+  .hero--full .cta-row { justify-content: center; }
+  .hero__foot { position: static; margin-top: 3rem; justify-content: center; text-align: center; }
+  .scroll-cue { display: none; }
+}
+
 /* Stats */
 .stats { border-block: 1px solid var(--line); background: rgba(255, 255, 255, 0.015); }
 .stats__in { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); }
 .stat { display: grid; gap: 0.3rem; padding: 1.6rem 1.2rem; border-left: 1px solid var(--line); }
 .stat:first-child { border-left: 0; }
+@media (max-width: 680px) {
+  .stats__in { grid-template-columns: 1fr 1fr; }
+  .stat { border-left: 0; border-top: 1px solid var(--line); padding: 1.2rem 0.4rem; }
+  .stat:nth-child(-n+2) { border-top: 0; }
+  .stat__v { font-size: 1.45rem; white-space: nowrap; }
+}
 .stat__v { font-family: var(--mono); font-size: clamp(1.6rem, 2.6vw, 2.2rem); letter-spacing: -0.02em; color: var(--fog); }
 .stat__l { color: var(--fog-3); font-size: 0.88rem; }
 
