@@ -1,7 +1,6 @@
 // Project page: the landing page of neurosync.ptomar.com.
 
 import { el } from "./ui/dom.js";
-import { partnerLogos } from "./ui/site.js";
 import { CITATIONS, LINKS, OUTPUTS, PEOPLE, PROJECT_FULL, STUDIES, AUTHOR } from "./info.js";
 
 const ext = (href, text, attrs = {}) => el("a", { href, target: "_blank", rel: "noopener", ...attrs }, text);
@@ -64,7 +63,7 @@ export function projectPage() {
       el("p", { class: "note" }, "The experiment platform presents every stage and logs it with timestamps, so the separately recorded streams can be aligned.")),
 
     section("outputs", "Open research outputs", "Protocol, data, software and code",
-      el("div", { class: "p-grid p-grid--2" }, OUTPUTS.map((o) =>
+      el("div", { class: "p-grid p-grid--2x2" }, OUTPUTS.map((o) =>
         el("article", { class: "card card--output" },
           el("p", { class: "card__kind" }, o.kind),
           el("h3", {}, ext(o.href, o.title)),
@@ -91,9 +90,7 @@ export function projectPage() {
     section("cite", "Cite", "How to cite NEUROSYNC",
       el("div", { class: "citations" }, CITATIONS.map((c) =>
         el("div", { class: "citation" }, el("p", { class: "card__kind" }, c.label), el("p", { class: "citation__text" }, c.text),
-          el("button", { class: "button button--small", type: "button", onclick: (e) => copy(c.text, e.currentTarget) }, "Copy"))))),
-
-    el("section", { class: "p-section p-partners" }, el("p", { class: "note" }, "Developed at the University of Perugia within the MuSIC doctoral network"), partnerLogos()));
+          el("button", { class: "button button--small", type: "button", onclick: (e) => copy(c.text, e.currentTarget) }, "Copy"))))));
 }
 
 function copy(text, button) {

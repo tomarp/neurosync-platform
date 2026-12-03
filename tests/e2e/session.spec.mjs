@@ -113,10 +113,12 @@ test("the project page is the landing page and the header toggles between projec
 });
 
 test("page screenshots for review", async ({ page }) => {
-  for (const [name, url, width] of [["project-desktop", "/", 1280], ["platform-desktop", "/#/platform", 1280], ["project-mobile", "/", 390]]) {
+  for (const [name, url, width] of [["project-desktop", "/", 1280], ["platform-desktop", "/#/platform", 1280], ["project-mobile", "/", 390], ["platform-mobile", "/#/platform", 390]]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(url);
     await page.waitForLoadState("networkidle");
     await page.screenshot({ path: `screenshots/${name}.png`, fullPage: true });
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow, `${name} is wider than the screen`).toBeLessThanOrEqual(0);
   }
 });

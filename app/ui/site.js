@@ -51,10 +51,9 @@ export function siteFooter(version) {
       col("Platform", el("a", { href: "#/platform" }, "Run a session"), ext(LINKS.software, "Software archive (Zenodo)"),
         ext(LINKS.source, "Source code (GitHub)"), ext(`${LINKS.source}/blob/main/docs/version-history.md`, "Version history")),
       el("div", { class: "f-col" }, el("h4", {}, "Contact"), authorCard())),
-    el("div", { class: "f-partners" }, partnerLogos()),
-    el("div", { class: "f-funding" },
-      el("img", { src: "visuals/logo/partners/eu_funded_dark.png", alt: "Funded by the European Union" }),
-      el("p", {}, FUNDING)),
+    el("div", { class: "f-partners" },
+      el("p", {}, "Developed at the University of Perugia within the MuSIC doctoral network"), partnerLogos(),
+      el("p", { class: "f-funding" }, FUNDING)),
     el("div", { class: "f-bottom" },
       el("span", {}, `© 2026 ${AUTHOR.name}, University of Perugia. Platform v${version}, MIT licence. Logos belong to their owners.`),
       el("span", {}, "No tracking. Session data stay in your browser until you export them.")));
