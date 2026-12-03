@@ -21,7 +21,7 @@ stimuli, presents the tasks and questionnaires, and keeps a timestamped record
 of everything that happens. Physiological, EEG and video recordings are made
 with their own devices; the record supports aligning them.
 
-- **Live:** https://neurosync.ptomar.com
+- **Website:** https://neurosync.ptomar.com (project page) · platform: https://neurosync.ptomar.com/#/platform
 - **Software archive (all versions):** https://doi.org/10.5281/zenodo.19356073
   (v2.0.0: https://doi.org/10.5281/zenodo.24793961; v1.0.0, used for data collection: https://doi.org/10.5281/zenodo.19356074)
 - **Study protocol:** https://doi.org/10.17504/protocols.io.rm7vz4e52lx1/v1
@@ -69,7 +69,7 @@ ambient lighting):
 
 ## Running a session
 
-1. Open https://neurosync.ptomar.com, ideally in Chrome, Edge or Firefox,
+1. Open https://neurosync.ptomar.com/#/platform (or choose **Platform** in the header), ideally in Chrome, Edge or Firefox,
    full screen, with headphones.
 2. Start the recordings on the other devices (EEG, wearable sensors, camera).
 3. Enter the participant ID and lighting condition, tick the checklist, and

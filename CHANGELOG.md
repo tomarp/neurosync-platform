@@ -5,6 +5,12 @@
 - Full name: NEUROSYNC experiment platform: multisensory experiments in the browser.
   NEUROSYNC stands for Neurophysiological Synchronization in Multisensory Environments.
 - Offline cache renewed so returning browsers load the renamed pages.
+- neurosync.ptomar.com opens on a NEUROSYNC project page (study design, measurements,
+  research outputs, studies, people, citations); a header toggle switches between
+  Project and Platform, and the platform is at `#/platform`. Addresses with platform
+  parameters (`?protocol=`, `?speed=`) still open the platform.
+- Footer with affiliation, contact, partner logos (University of Perugia, MuSIC, MSCA,
+  EU) and the funding statement.
 - New NEUROSYNC logo: refined symbol, outlined wordmark with the full name, dark and
   light versions, PNG and maskable app icons, and a social preview image.
 
