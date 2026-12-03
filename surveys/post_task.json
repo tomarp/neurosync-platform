@@ -1,0 +1,85 @@
+{
+  "format": "neurosync-survey/1",
+  "id": "post_task",
+  "title": "Post-task survey",
+  "intro": "Please answer with respect to your experience and the room during this part of the session.",
+  "sections": [
+    {
+      "title": "General experience",
+      "items": [
+        { "id": "overall_relaxation_alertness", "text": "How would you rate your overall level of relaxation or alertness during this session?", "type": "labelled_scale",
+          "labels": ["Very relaxed", "Somewhat relaxed", "Neutral", "Somewhat alert", "Alert", "Somewhat very alert", "Very alert", "Extremely alert", "Almost fully alert"] },
+        { "id": "emotional_stability", "text": "How would you rate the emotional stability you experienced during this session?", "type": "labelled_scale",
+          "labels": ["Very unstable", "Somewhat unstable", "Neutral", "Somewhat stable", "Stable", "Somewhat very stable", "Very stable", "Extremely stable", "Almost completely stable"] },
+        { "id": "task_engagement", "text": "How engaging did you find the tasks overall?", "type": "labelled_scale",
+          "labels": ["Not engaging", "Slightly engaging", "Somewhat engaging", "Moderately engaging", "Fairly engaging", "Very engaging", "Extremely engaging", "Highly engaging", "Almost completely engaging"] }
+      ]
+    },
+    {
+      "title": "The task you just completed",
+      "items": [
+        { "id": "last_task_difficulty", "text": "How would you rate the difficulty of the last task?", "type": "labelled_scale",
+          "labels": ["Very easy", "Somewhat easy", "Neutral", "Somewhat difficult", "Difficult", "Somewhat very difficult", "Very difficult", "Extremely difficult", "Almost impossible"] },
+        { "id": "last_task_alertness", "text": "How would you rate your alertness during the last task?", "type": "labelled_scale",
+          "labels": ["Not alert", "Slightly alert", "Somewhat alert", "Moderately alert", "Fairly alert", "Very alert", "Extremely alert", "Highly alert", "Almost completely alert"] },
+        { "id": "task_focus", "text": "How focused did you feel during the tasks?", "type": "labelled_scale",
+          "labels": ["Not focused", "Slightly focused", "Somewhat focused", "Moderately focused", "Fairly focused", "Very focused", "Extremely focused"] }
+      ]
+    },
+    {
+      "title": "Cognitive load and emotional state",
+      "items": [
+        { "id": "cognitive_load", "text": "How would you rate your overall cognitive load during this session?", "type": "labelled_scale",
+          "labels": ["Very low", "Somewhat low", "Neutral", "Somewhat high", "High", "Somewhat very high", "Very high", "Extremely high", "Almost overwhelming"] },
+        { "id": "emotional_valence", "text": "How would you rate your emotional valence during this session?", "type": "labelled_scale",
+          "labels": ["Very unhappy", "Somewhat unhappy", "Neutral", "Somewhat happy", "Happy", "Somewhat very happy", "Very happy", "Extremely happy", "Almost completely happy"] },
+        { "id": "emotional_arousal", "text": "How would you rate your emotional arousal during this session?", "type": "labelled_scale",
+          "labels": ["Very calm", "Somewhat calm", "Neutral", "Somewhat excited", "Excited", "Somewhat very excited", "Very excited", "Extremely excited", "Almost completely excited"] }
+      ]
+    },
+    {
+      "title": "Thermal environment",
+      "items": [
+        { "id": "thermal_sensation", "text": "What is your thermal sensation?", "type": "labelled_scale",
+          "labels": ["Cold", "Cool", "Neutral", "Warm", "Hot"] },
+        { "id": "thermal_satisfaction", "text": "How satisfied are you with the thermal environment?", "type": "labelled_scale",
+          "labels": ["Very dissatisfied", "Dissatisfied", "Neutral", "Satisfied", "Very satisfied"] },
+        { "id": "thermal_preference", "text": "Would you prefer to be:", "type": "choice",
+          "options": [ { "value": "-1", "label": "Cooler" }, { "value": "0", "label": "No change" }, { "value": "1", "label": "Warmer" } ] }
+      ]
+    },
+    {
+      "title": "Air quality",
+      "items": [
+        { "id": "air_movement_preference", "text": "Would you prefer:", "type": "choice",
+          "options": [ { "value": "-1", "label": "Less air movement" }, { "value": "0", "label": "No change" }, { "value": "1", "label": "More air movement" } ] },
+        { "id": "air_quality_assessment", "text": "How do you assess the air quality of the room?", "type": "labelled_scale",
+          "labels": ["Very bad", "Bad", "Neutral", "Good", "Very good"] },
+        { "id": "air_quality_satisfaction", "text": "How satisfied are you with the air quality?", "type": "labelled_scale",
+          "labels": ["Very dissatisfied", "Dissatisfied", "Neutral", "Satisfied", "Very satisfied"] }
+      ]
+    },
+    {
+      "title": "Lighting",
+      "items": [
+        { "id": "light_environment_assessment", "text": "How do you assess the light environment of the room?", "type": "labelled_scale",
+          "labels": ["Bright", "Slightly bright", "Neutral", "Slightly dark", "Dark"] },
+        { "id": "light_satisfaction", "text": "How satisfied are you with the light condition?", "type": "labelled_scale",
+          "labels": ["Very dissatisfied", "Dissatisfied", "Neutral", "Satisfied", "Very satisfied"] },
+        { "id": "lighting_preference", "text": "Would you prefer the lighting condition to be:", "type": "choice",
+          "options": [ { "value": "-1", "label": "Brighter" }, { "value": "0", "label": "No change" }, { "value": "1", "label": "Dimmer" } ] }
+      ]
+    },
+    {
+      "title": "Acoustics",
+      "items": [
+        { "id": "acoustic_assessment", "text": "How do you assess the acoustics of the room?", "type": "labelled_scale",
+          "labels": ["Very noisy", "Noisy", "Neutral", "Quiet", "Very quiet"] },
+        { "id": "acoustic_satisfaction", "text": "How satisfied are you with the acoustics?", "type": "labelled_scale",
+          "labels": ["Very dissatisfied", "Dissatisfied", "Neutral", "Satisfied", "Very satisfied"] },
+        { "id": "acoustic_preference", "text": "Would you prefer the acoustic environment to be:", "type": "choice",
+          "options": [ { "value": "-1", "label": "Louder" }, { "value": "0", "label": "No change" }, { "value": "1", "label": "Quieter" } ] }
+      ]
+    }
+  ]
+}

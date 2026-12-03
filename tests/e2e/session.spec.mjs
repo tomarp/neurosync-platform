@@ -1,0 +1,98 @@
+// End-to-end test: run a complete session at 1/100 speed in a real browser.
+import { test, expect } from "@playwright/test";
+
+async function answerSurvey(page) {
+  const fieldsets = page.locator("fieldset.survey-item");
+  const n = await fieldsets.count();
+  expect(n).toBeGreaterThan(0);
+  for (let i = 0; i < n; i += 1) await fieldsets.nth(i).locator("label.option").first().click();
+  await page.getByRole("button", { name: "Submit answers" }).click();
+}
+
+test("a full study session is recorded and exportable", async ({ page }) => {
+  test.setTimeout(180_000);
+  await page.goto("/?speed=0.01");
+  await expect(page.getByRole("heading", { name: "NEUROSYNC Platform" })).toBeVisible();
+
+  // Setup rejects an invalid participant id.
+  await page.getByLabel("Participant ID").fill("X1");
+  await page.getByLabel("Lighting condition").selectOption("red");
+  await page.getByRole("button", { name: "Start session" }).click();
+  await expect(page.locator(".form-error")).toContainText("participant ID");
+
+  await page.getByLabel("Participant ID").fill("P99");
+  await page.getByRole("button", { name: "Start session" }).click();
+
+  await page.getByRole("button", { name: "Continue" }).click();                    // welcome
+  await expect(page.getByRole("heading", { name: "Entry survey" })).toBeVisible();
+  await page.getByRole("button", { name: "Submit answers" }).click();             // incomplete survey is refused
+  await expect(page.locator("form.survey .form-error")).toContainText("Please answer all questions");
+  await answerSurvey(page);
+
+  await expect(page.getByRole("heading", { name: "Acclimation" })).toBeVisible();
+  // Operator: pause, resume, then skip the baseline.
+  await page.locator(".operator-toggle").click();
+  await page.locator('[data-action="pause"]').click();
+  await page.locator('[data-action="pause"]').click();
+  await expect(page.getByRole("heading", { name: "Eyes-open resting baseline" })).toBeVisible({ timeout: 10_000 });
+  await page.locator('[data-action="skip"]').click();
+  await page.locator(".operator-toggle").click();
+
+  await page.getByRole("button", { name: /Begin verbal-semantic task/i }).click();
+  await expect(page.getByText("Item 1 of 10")).toBeVisible();
+  await page.keyboard.press("2");                                                  // respond to trial 1
+  await expect(page.getByRole("heading", { name: "Post-task survey 1" })).toBeVisible({ timeout: 30_000 });
+  await answerSurvey(page);
+
+  await page.getByRole("button", { name: /Begin visuospatial task/i }).click();
+  await page.getByRole("button", { name: "Skip item" }).click();                   // skip trial 1
+  await expect(page.getByRole("heading", { name: "Post-task survey 2" })).toBeVisible({ timeout: 30_000 });
+  await answerSurvey(page);
+
+  await expect(page.getByRole("heading", { name: "Session complete" })).toBeVisible();
+  await expect(page.locator("[data-file]")).toHaveCount(4);
+
+  const record = await page.evaluate(() => {
+    const key = Object.keys(localStorage).find((k) => k.startsWith("neurosync:session:P99_"));
+    return JSON.parse(localStorage.getItem(key));
+  });
+  expect(record.session.status).toBe("completed");
+  expect(record.session.condition).toBe("red");
+  expect(record.trials).toHaveLength(20);
+  expect(record.trials[0]).toMatchObject({ trial_id: "verbal_01", response_value: "2" });
+  expect(record.trials[10]).toMatchObject({ trial_id: "visual_01", outcome: "skipped" });
+  expect(Object.keys(record.surveys).sort()).toEqual(["survey_post_task1", "survey_post_task2", "survey_pre_experiment"]);
+  expect(Object.keys(record.surveys.survey_post_task1.answers)).toHaveLength(21);
+
+  const types = record.events.map((e) => e.type);
+  for (const t of ["session_start", "setup", "operator_pause", "operator_resume", "operator_skip", "response", "survey_submit", "session_end"]) {
+    expect(types).toContain(t);
+  }
+  const started = record.events.filter((e) => e.type === "stage_start").map((e) => e.stage);
+  expect(started).toEqual(["welcome", "survey_pre_experiment", "acclimation", "baseline", "task1", "survey_post_task1", "task2", "survey_post_task2", "finish"]);
+  const skipped = record.events.find((e) => e.type === "stage_end" && e.stage === "baseline");
+  expect(skipped.detail.outcome).toBe("skipped");
+  // Monotonic times never decrease.
+  const t = record.events.map((e) => e.t_ms);
+  expect(t).toEqual([...t].sort((a, b) => a - b));
+});
+
+test("an unfinished session can be resumed after a reload", async ({ page }) => {
+  page.on("dialog", (dialog) => dialog.accept()); // the app asks before leaving a running session
+  await page.goto("/?speed=0.01");
+  await page.getByLabel("Participant ID").fill("P98");
+  await page.getByLabel("Lighting condition").selectOption("blue");
+  await page.getByRole("button", { name: "Start session" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByRole("heading", { name: "Entry survey" })).toBeVisible();
+  await page.goto("/?speed=0.01");
+  const row = page.locator("table.sessions tr", { hasText: "P98_" });
+  await expect(row).toContainText("running");
+  await row.getByRole("button", { name: "Resume" }).click();
+  await expect(page.getByRole("heading", { name: "Entry survey" })).toBeVisible();
+  const types = await page.evaluate(() => {
+    const key = Object.keys(localStorage).find((k) => k.startsWith("neurosync:session:P98_"));
+    return JSON.parse(localStorage.getItem(key)).events.map((e) => e.type);
+  });
+  expect(types).toContain("session_resume");
+});

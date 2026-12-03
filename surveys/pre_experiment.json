@@ -1,0 +1,50 @@
+{
+  "format": "neurosync-survey/1",
+  "id": "pre_experiment",
+  "title": "Entry survey",
+  "intro": "There are no right or wrong answers. Please answer honestly and do not discuss the questions with other participants. Your responses are stored under your participant code only.",
+  "sections": [
+    {
+      "title": "About you",
+      "items": [
+        { "id": "pre_experiment_light_condition_reported", "text": "What is the colour of the room lighting?", "type": "choice",
+          "options": [ { "value": "red", "label": "Red" }, { "value": "blue", "label": "Blue" } ] },
+        { "id": "pre_experiment_age_group", "text": "Age group", "type": "choice",
+          "options": [ { "value": "18-25", "label": "18 to 25" }, { "value": "26-30", "label": "26 to 30" },
+                       { "value": "31-35", "label": "31 to 35" }, { "value": "36-40", "label": "36 to 40" },
+                       { "value": "41+", "label": "Above 40" } ] },
+        { "id": "pre_experiment_gender", "text": "Gender", "type": "choice",
+          "options": [ { "value": "F", "label": "Female" }, { "value": "M", "label": "Male" },
+                       { "value": "other", "label": "Another gender" }, { "value": "na", "label": "Prefer not to say" } ] }
+      ]
+    },
+    {
+      "title": "Health screening",
+      "items": [
+        { "id": "pre_experiment_hearing_impairment", "text": "Do you have any known hearing impairments?", "type": "choice",
+          "options": [ { "value": "no", "label": "No" }, { "value": "yes", "label": "Yes" } ] },
+        { "id": "pre_experiment_visual_impairment", "text": "Do you have any known visual impairments?", "type": "choice",
+          "options": [ { "value": "no", "label": "No" }, { "value": "yes", "label": "Yes" } ] },
+        { "id": "pre_experiment_neurological_condition", "text": "Do you have any neurological conditions?", "type": "choice",
+          "options": [ { "value": "no", "label": "No" }, { "value": "yes", "label": "Yes" } ] },
+        { "id": "pre_experiment_mood_cognition_medication", "text": "Are you currently taking any medications that might affect your mood or cognitive function?", "type": "choice",
+          "options": [ { "value": "no", "label": "No" }, { "value": "yes", "label": "Yes" } ] }
+      ]
+    },
+    {
+      "title": "Current state",
+      "items": [
+        { "id": "pre_experiment_mental_fatigue_alertness", "text": "How would you rate your current level of fatigue?", "type": "scale",
+          "min": 1, "max": 5, "minLabel": "Very fatigued", "maxLabel": "Very alert" },
+        { "id": "pre_experiment_mood_valence", "text": "How would you rate your current mood?", "type": "scale",
+          "min": 1, "max": 5, "minLabel": "Very negative", "maxLabel": "Very positive" },
+        { "id": "pre_experiment_arousal_energy", "text": "How would you rate your current energy level?", "type": "scale",
+          "min": 1, "max": 5, "minLabel": "Very calm", "maxLabel": "Very energetic" },
+        { "id": "pre_experiment_thermal_sensation", "text": "How do you feel thermally at the moment?", "type": "choice",
+          "options": [ { "value": "-3", "label": "Cold" }, { "value": "-2", "label": "Cool" }, { "value": "-1", "label": "Slightly cool" },
+                       { "value": "0", "label": "Neutral" }, { "value": "1", "label": "Slightly warm" }, { "value": "2", "label": "Warm" },
+                       { "value": "3", "label": "Hot" } ] }
+      ]
+    }
+  ]
+}

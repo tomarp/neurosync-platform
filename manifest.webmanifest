@@ -1,0 +1,10 @@
+{
+  "name": "NEUROSYNC Platform",
+  "short_name": "NEUROSYNC",
+  "description": "Browser-based runner for multimodal human-building experiments.",
+  "start_url": "./",
+  "display": "fullscreen",
+  "background_color": "#07101d",
+  "theme_color": "#07101d",
+  "icons": [{ "src": "visuals/logo/neurosync-logo1.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

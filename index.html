@@ -1,101 +1,18 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NEUROSYNC About</title>
-    <link rel="stylesheet" href="styles.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEUROSYNC Platform</title>
+  <meta name="description" content="Browser-based runner for the NEUROSYNC multimodal human-building experiment: auditory stimulation, cognitive tasks and surveys with a timestamped session record.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="visuals/logo/neurosync-logo1.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#07101d">
+  <link rel="stylesheet" href="styles.css">
 </head>
-<body data-page="start">
-    <main class="dashboard-shell about-shell">
-        <header class="app-topbar app-topbar--review">
-            <a class="app-brand" href="index.html">
-                <img src="visuals/logo/neurosync-logo.svg" alt="NEUROSYNC" class="app-brand__logo app-brand__logo--full">
-            </a>
-            <div class="app-topbar__actions">
-                <a class="topbar-link" href="home.html">Welcome</a>
-                <a class="topbar-link topbar-link--current" href="index.html">About</a>
-            </div>
-        </header>
-
-        <section class="cover-main cover-main--app about-hero">
-            <div class="cover-copy">
-                <p class="eyebrow">About NEUROSYNC</p>
-                <h1>Multimodal response platform under chromatic ambient lighting</h1>
-                <p class="stage-subtitle">
-                    NEUROSYNC is a website-style experiment platform for synchronized multimodal sessions combining EEG, autonomic sensing, participant video, and auditory task blocks under chromatic ambient lighting.
-                </p>
-                <div class="cover-mini-meta">
-                    <span>EEG</span>
-                    <span>EDA / BVP</span>
-                    <span>Participant video</span>
-                    <span>10 Hz + 40 Hz tasks</span>
-                </div>
-                <div class="cover-actions">
-                    <button class="primary-button" data-mode="review">Review platform</button>
-                    <button class="secondary-button" data-mode="live">Start live session</button>
-                </div>
-            </div>
-
-            <div class="cover-vault" aria-hidden="true">
-                <div class="cover-vault__halo"></div>
-                <div class="cover-vault__ring cover-vault__ring--outer"></div>
-                <div class="cover-vault__ring cover-vault__ring--mid"></div>
-                <div class="cover-vault__ring cover-vault__ring--inner"></div>
-                <div class="cover-vault__core">
-                    <img src="visuals/logo/neurosync-logo1.svg" alt="" class="cover-vault__logo">
-                </div>
-            </div>
-        </section>
-
-        <section class="cover-blocks cover-blocks--about">
-            <article class="cover-block">
-                <p class="cover-block__eyebrow">Study flow</p>
-                <h2>Survey, acclimation, baseline, task, survey, task, survey</h2>
-                <p>The platform keeps the session sequence legible while external systems record physiology and participant video.</p>
-            </article>
-            <article class="cover-block">
-                <p class="cover-block__eyebrow">Review mode</p>
-                <h2>Inspect the platform structure page by page</h2>
-                <p>Review mode keeps stage navigation available so the full flow can be inspected page by page.</p>
-            </article>
-            <article class="cover-block">
-                <p class="cover-block__eyebrow">Live session</p>
-                <h2>Participant presentation without interface clutter</h2>
-                <p>Live mode hides review navigation and presents the experiment as a cleaner participant-facing window.</p>
-            </article>
-        </section>
-
-        <footer class="about-footer">
-            <div class="about-footer__copy">
-                <p class="cover-block__eyebrow">Affiliations and funding</p>
-                <h2>Research and project context</h2>
-                <p>This project has received funding from the European Union's Horizon Europe research and innovation programme under the Marie Skłodowska-Curie Doctoral Networks Grant Agreement No. 101073357.</p>
-            </div>
-            <div class="about-footer__logos">
-                <div class="about-footer__logo about-footer__logo--dark">
-                    <img src="visuals/logo/unipg_marchio_negativo.png" alt="University affiliation logo">
-                </div>
-                <div class="about-footer__logo about-footer__logo--light">
-                    <img src="visuals/logo/music-logo-v-3-4.png" alt="MUSIC project logo">
-                </div>
-                <div class="about-footer__logo about-footer__logo--light">
-                    <img src="visuals/logo/eufunding-1.png" alt="European Union funding logo">
-                </div>
-            </div>
-        </footer>
-    </main>
-
-    <script src="experiment-config.js"></script>
-    <script src="platform-utils.js"></script>
-    <script>
-        PlatformUtils.setPageData("start");
-        document.querySelectorAll("[data-mode]").forEach(function (button) {
-            button.addEventListener("click", function () {
-                PlatformUtils.saveSessionContext({ mode: button.dataset.mode });
-                PlatformUtils.goToRoute("home");
-            });
-        });
-    </script>
+<body>
+  <div id="app" class="app" aria-live="polite"></div>
+  <noscript>This application needs JavaScript.</noscript>
+  <script type="module" src="app/main.js"></script>
 </body>
 </html>
