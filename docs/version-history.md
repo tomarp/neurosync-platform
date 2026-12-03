@@ -36,7 +36,7 @@ questionnaires differ from the planning instruments in a few items; see the
 |---|---|---|---|
 | v1.0.0 | 2026-03-31 | [10.5281/zenodo.19356074](https://doi.org/10.5281/zenodo.19356074) | The study-period static pages, restructured in 2026 with timings in one configuration file (acclimation 150 s), plus release documents |
 | v1.1.0 | 2026-03-31 | not archived separately | The same pages with the release documents removed from the repository |
-| v2.0.0 | 2026-12 | new version of [10.5281/zenodo.19356073](https://doi.org/10.5281/zenodo.19356073) | Single-page application that also records sessions (this version) |
+| v2.0.0 | 2026-12-03 | [10.5281/zenodo.24793961](https://doi.org/10.5281/zenodo.24793961) | Single-page application that also records sessions (this version) |
 
 The concept DOI [10.5281/zenodo.19356073](https://doi.org/10.5281/zenodo.19356073)
 always resolves to the latest archived version. To reproduce the study
