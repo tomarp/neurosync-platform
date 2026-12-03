@@ -1,97 +1,185 @@
 // Project page: the landing page of neurosync.ptomar.com.
 
 import { el } from "./ui/dom.js";
-import { CITATIONS, LINKS, OUTPUTS, PEOPLE, PROJECT_FULL, STUDIES, AUTHOR } from "./info.js";
+import { arrow, ext, liveMark, productMock, scrollToId, svg } from "./ui/site.js";
+import { AUTHOR, CITATIONS, LIGHTING, LINKS, OUTPUTS, PEOPLE, PHASES, PRINCIPLES, PROJECT_FULL, STATS, STREAMS, STUDIES } from "./info.js";
 
-const ext = (href, text, attrs = {}) => el("a", { href, target: "_blank", rel: "noopener", ...attrs }, text);
-const section = (id, kicker, title, ...body) =>
-  el("section", { class: "p-section", id }, el("p", { class: "kicker" }, kicker), el("h2", { class: "p-title" }, title), ...body);
+export const PROJECT_SECTIONS = [["study", "Study"], ["session", "Session"], ["data", "Data"], ["outputs", "Outputs"], ["team", "Team"]];
 
-const SEQUENCE = [
-  { name: "Entry survey", detail: "self-paced", kind: "survey" },
-  { name: "Acclimation", detail: "150 s", kind: "rest" },
-  { name: "Eyes-open baseline", detail: "300 s", kind: "rest" },
-  { name: "Block 1 · verbal-semantic", detail: "10 Hz binaural beats · 10 × 60 s", kind: "task1" },
-  { name: "Post-task survey", detail: "self-paced", kind: "survey" },
-  { name: "Block 2 · visuospatial", detail: "40 Hz binaural beats · 10 × 60 s", kind: "task2" },
-  { name: "Post-task survey", detail: "self-paced", kind: "survey" },
-];
+const head = (kicker, title, lead) => el("div", { class: "s-head rv" },
+  el("p", { class: "eyebrow mono" }, kicker), el("h2", { class: "h2" }, title), lead ? el("p", { class: "s-lead" }, lead) : null);
 
-const MODALITIES = [
-  { name: "EEG", detail: "Muse S headband, 4 channels (TP9, AF7, AF8, TP10), 256 Hz." },
-  { name: "Wrist physiology", detail: "Empatica EmbracePlus: blood volume pulse and acceleration (64 Hz), electrodermal activity (4 Hz), skin temperature (1 Hz)." },
-  { name: "Video", detail: "Participant video for face, gesture and posture features. Not shared, to protect privacy." },
-  { name: "Questionnaires", detail: "Entry survey (screening, fatigue, mood, thermal sensation) and a 21-item post-task survey after each block." },
-];
+const fmt = (s) => (s === null ? "self-paced" : s >= 60 ? `${s / 60} min` : `${s} s`);
+
+/** Seeded pseudo-random numbers, so the illustrative signals look the same on every visit. */
+function rng(seed) { let x = seed; return () => ((x = (x * 16807) % 2147483647) / 2147483647); }
+
+/** Illustrative (synthetic) signal for a data-stream card. Not participant data. */
+function signal(kind) {
+  const W = 300, H = 72, r = rng(kind.length * 977 + 13);
+  let pts = [];
+  if (kind === "eeg") pts = Array.from({ length: 150 }, (_, i) => [i * 2, 36 + 13 * Math.sin(i * 0.62) * (0.6 + 0.4 * Math.sin(i * 0.05)) + (r() - 0.5) * 12]);
+  if (kind === "eda") { let y = 54; pts = Array.from({ length: 150 }, (_, i) => { y += -0.08 + (i % 47 === 12 ? -14 : 0) + (r() - 0.5) * 0.6; y += (54 - y) * 0.015; return [i * 2, y]; }); }
+  if (kind === "video") pts = Array.from({ length: 60 }, (_, i) => [i * 5, 40 + 18 * Math.sin(i * 0.35) * Math.cos(i * 0.11) + (r() - 0.5) * 8]);
+  if (kind === "survey") {
+    const bars = [4, 6, 5, 7, 3, 6, 5, 4, 6, 7, 5, 3, 4, 6];
+    return svg("svg", { viewBox: `0 0 ${W} ${H}`, class: "sig", "aria-hidden": "true" }, bars.map((b, i) =>
+      svg("rect", { x: i * 21 + 4, y: H - b * 8 - 4, width: 13, height: b * 8, rx: 3, fill: "currentColor", opacity: 0.35 + b / 14 })));
+  }
+  const d = pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join(" ");
+  return svg("svg", { viewBox: `0 0 ${W} ${H}`, class: "sig", "aria-hidden": "true", preserveAspectRatio: "none" },
+    svg("path", { d, fill: "none", stroke: "currentColor", "stroke-width": 1.6, "stroke-linejoin": "round", "vector-effect": "non-scaling-stroke" }));
+}
+
+/** Interactive session timeline with a lighting switch. */
+function sessionExplorer() {
+  let light = "red";
+  let current = "task1";
+  const detail = el("div", { class: "phase-detail", "aria-live": "polite" });
+  const bar = el("div", { class: "timeline", role: "tablist", "aria-label": "Session phases" });
+  const lightInfo = el("p", { class: "light-info mono" });
+  const lightBtns = Object.keys(LIGHTING).map((id) => el("button", {
+    type: "button", class: `light-btn light-btn--${id}`, "aria-pressed": "false", onclick: () => { light = id; paint(); },
+  }, id === "red" ? "Red" : "Blue"));
+
+  function paint() {
+    document.body.dataset.light = light;
+    lightBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.classList.contains(`light-btn--${light}`))));
+    lightInfo.textContent = `${LIGHTING[light].spec} · n = ${LIGHTING[light].n}`;
+    bar.querySelectorAll(".seg").forEach((s) => {
+      const on = s.dataset.id === current;
+      s.classList.toggle("is-on", on); s.setAttribute("aria-selected", String(on)); s.tabIndex = on ? 0 : -1;
+    });
+    const p = PHASES.find((x) => x.id === current);
+    const i = PHASES.indexOf(p);
+    detail.replaceChildren(
+      el("p", { class: "eyebrow mono" }, `Phase ${i + 1} of ${PHASES.length} · ${fmt(p.seconds)}`),
+      el("h3", { class: "h3" }, p.name),
+      el("p", {}, p.what),
+      p.stimulus ? el("p", { class: "stim mono" }, `♪ ${p.stimulus}`) : null,
+      el("p", { class: "stim mono" }, `◐ ${LIGHTING[light].name.toLowerCase()} throughout`),
+      el("div", { class: "chips" }, el("span", { class: "chips__label mono" }, "Recorded"), p.records.map((r) => el("span", { class: "chip" }, r))));
+  }
+
+  PHASES.forEach((p, i) => {
+    const seg = el("button", {
+      type: "button", role: "tab", class: `seg seg--${p.kind}`, dataset: { id: p.id }, style: `flex-grow:${p.seconds ?? p.width}`,
+      "aria-label": `${p.name}, ${fmt(p.seconds)}`,
+      onclick: () => { current = p.id; paint(); },
+      onkeydown: (e) => {
+        const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!k) return;
+        current = PHASES[(i + k + PHASES.length) % PHASES.length].id; paint(); bar.querySelector(".is-on")?.focus();
+      },
+    }, el("span", { class: "seg__name" }, p.short), el("span", { class: "seg__time mono" }, fmt(p.seconds)));
+    bar.append(seg);
+  });
+  paint();
+
+  return el("div", { class: "explorer rv" },
+    el("div", { class: "explorer__top" },
+      el("div", { class: "light-switch", role: "group", "aria-label": "Lighting condition" }, el("span", { class: "mono" }, "Lighting"), lightBtns),
+      lightInfo),
+    bar,
+    el("p", { class: "timeline__note mono" }, "Segment length = programmed duration · hatched = self-paced survey · click a phase"),
+    detail);
+}
 
 export function projectPage() {
-  return el("main", { class: "project" },
-    el("section", { class: "p-hero" },
-      el("img", { class: "p-hero__logo", src: "visuals/logo/neurosync-logo-dark.svg", alt: `NEUROSYNC: ${PROJECT_FULL}` }),
-      el("h1", { class: "p-hero__title" }, "How do sound, light and cognitive demand shape what the body and brain do indoors?"),
-      el("p", { class: "lead" },
-        "NEUROSYNC is a controlled human-building experiment at the University of Perugia. Forty participants performed two ",
-        "cognitive tasks with binaural-beat background audio under red or blue ambient lighting, while EEG, wrist physiology, ",
-        "video and questionnaires were recorded and aligned on a common session timeline."),
-      el("div", { class: "actions" },
-        el("a", { class: "button button--primary", href: "#/platform" }, "Open the platform"),
-        ext(LINKS.dataset, "Dataset", { class: "button" }),
-        ext(LINKS.protocol, "Protocol", { class: "button" }),
-        ext(LINKS.project, "Code and results", { class: "button" })),
-      el("dl", { class: "facts" },
-        [["40", "participants, one session each"], ["2", "lighting conditions: red and blue"], ["2", "task blocks: 10 Hz and 40 Hz"],
-          ["4", "data streams, aligned per session"]].map(([n, t]) => el("div", { class: "fact" }, el("dt", {}, n), el("dd", {}, t))))),
+  return el("main", { class: "site site--project" },
+    el("section", { class: "hero hero--full" },
+      el("div", { class: "hero__glow", "aria-hidden": "true" }),
+      el("div", { class: "hero__in wrap" },
+        el("div", { class: "hero__mark" }, liveMark(176)),
+        el("p", { class: "eyebrow mono" }, PROJECT_FULL),
+        el("h1", { class: "h1" }, "How sound and light shape the ", el("span", { class: "grad" }, "working brain and body")),
+        el("p", { class: "hero__sub" }, "NEUROSYNC is a controlled human-building experiment: forty people, two cognitive tasks with binaural-beat audio, ",
+          "red or blue ambient light, and EEG, wrist physiology, video and questionnaires aligned on one session timeline."),
+        el("div", { class: "cta-row" },
+          el("button", { type: "button", class: "btn btn--solid", onclick: () => scrollToId("study") }, "Explore the study", arrow()),
+          el("a", { class: "btn btn--line", href: "#/platform" }, "Open the platform", arrow()))),
+      el("div", { class: "hero__foot wrap mono" },
+        el("span", {}, "University of Perugia · NEXT.ROOM · 2025"), el("span", { class: "scroll-cue" }, "Scroll"))),
 
-    section("design", "Study design", "One visit, one fixed sequence",
-      el("div", { class: "p-grid p-grid--2" },
-        el("div", {},
-          el("p", {}, "Each participant completed one seated session in the ", ext(LINKS.nextroom, "NEXT.ROOM"),
-            " test room of the Environmental Applied Physics Lab, University of Perugia, between February and March 2025."),
-          el("p", {}, "Twenty sessions ran under red and twenty under blue ambient lighting, held constant through the session. ",
-            "Sessions were spread over four time-of-day strata of ten sessions each."),
-          el("p", { class: "note" }, "Task type, beat frequency and position in the sequence are coupled by design, so their effects cannot be separated. ",
-            "Binaural-beat frequencies are the nominal values of the audio files.")),
-        el("div", { class: "conditions" },
-          el("div", { class: "condition condition--red" }, el("strong", {}, "Red ambient lighting"), el("span", {}, "White + Red · 221.3 lx · 3750 K"), el("span", {}, "n = 20")),
-          el("div", { class: "condition condition--blue" }, el("strong", {}, "Blue ambient lighting"), el("span", {}, "White + Blue · 216.8 lx · 4359 K"), el("span", {}, "n = 20")))),
-      el("ol", { class: "sequence" }, SEQUENCE.map((s, i) =>
-        el("li", { class: `step step--${s.kind}` }, el("span", { class: "step__n" }, String(i + 1)), el("strong", {}, s.name), el("span", {}, s.detail))))),
+    el("section", { class: "stats" }, el("div", { class: "wrap stats__in" },
+      STATS.map((s) => el("div", { class: "stat rv" }, el("span", { class: "stat__v" }, s.value), el("span", { class: "stat__l" }, s.label))))),
 
-    section("measurements", "Measurements", "Four streams, one session timeline",
-      el("div", { class: "p-grid p-grid--4" }, MODALITIES.map((m) =>
-        el("article", { class: "card" }, el("h3", {}, m.name), el("p", {}, m.detail)))),
-      el("p", { class: "note" }, "The experiment platform presents every stage and logs it with timestamps, so the separately recorded streams can be aligned.")),
+    el("section", { class: "section", id: "study" }, el("div", { class: "wrap" },
+      head("The question", "Buildings act on every sense at once. Most experiments measure one sense, with one signal.",
+        "NEUROSYNC combines coloured ambient light, rhythmic auditory stimulation and cognitive demand in one controlled room, and records how brain, body and judgement respond together."),
+      el("ol", { class: "flow" },
+        [["Multisensory exposure", "Red or blue ambient light, 10 Hz or 40 Hz binaural-beat background audio, verbal and visual tasks."],
+          ["Aligned recording", "EEG, wrist physiology, video and questionnaires, cut into the same protocol phases for every session."],
+          ["Traceable evidence", "Every reported value can be traced back through the analysis code to the published dataset."]]
+          .map(([t, d], i) => el("li", { class: "flow__step rv" }, el("span", { class: "flow__n mono" }, `0${i + 1}`), el("h3", { class: "h3" }, t), el("p", {}, d)))),
+      el("p", { class: "fine rv" }, "Setting: the ", ext(LINKS.nextroom, "NEXT.ROOM"), " test room, Environmental Applied Physics Lab, University of Perugia, ",
+        "February–March 2025. Task type, beat frequency and position in the sequence are coupled by design, so their effects are not separated."))),
 
-    section("outputs", "Open research outputs", "Protocol, data, software and code",
-      el("div", { class: "p-grid p-grid--2x2" }, OUTPUTS.map((o) =>
-        el("article", { class: "card card--output" },
-          el("p", { class: "card__kind" }, o.kind),
-          el("h3", {}, ext(o.href, o.title)),
-          el("p", {}, o.note),
-          el("p", { class: "card__id" }, `${o.where} · ${o.id}`))))),
+    el("section", { class: "section section--band", id: "session" }, el("div", { class: "wrap" },
+      head("Inside a session", "One visit, seven steps, one fixed order",
+        "Choose a lighting condition and click any phase to see what the participant did and what was recorded."),
+      sessionExplorer())),
 
-    section("studies", "Studies", "Research based on NEUROSYNC",
-      el("ul", { class: "studies" }, STUDIES.map((s) =>
-        el("li", {}, el("span", { class: `status status--${s.status.toLowerCase().replace(/\s+/g, "-")}` }, s.status),
-          el("div", {}, el("strong", {}, s.title), el("span", { class: "muted" }, s.venue))))),
-      el("p", { class: "note" }, "Each study's analysis, from the dataset to every reported value, is in the ", ext(LINKS.project, "project repository"), ".")),
+    el("section", { class: "section", id: "data" }, el("div", { class: "wrap" },
+      head("Data", "Four streams, one timeline"),
+      el("div", { class: "grid grid--4" }, STREAMS.map((s) => el("article", { class: `card card--sig sig--${s.id} rv` },
+        signal(s.id), el("p", { class: "eyebrow mono" }, s.device), el("h3", { class: "h3" }, s.name), el("p", {}, s.detail)))),
+      el("p", { class: "fine mono rv" }, "Signals above are illustrative, not participant data."))),
 
-    section("people", "People and affiliation", "Who is behind NEUROSYNC",
-      el("div", { class: "p-grid p-grid--2" },
-        el("div", {},
-          el("p", { class: "affiliation" }, AUTHOR.affiliation),
-          el("ul", { class: "people" }, PEOPLE.map((p) =>
-            el("li", {}, el("strong", {}, p.name), el("span", { class: "muted" }, p.role), ext(`https://orcid.org/${p.orcid}`, `ORCID ${p.orcid}`, { class: "small" }))))),
-        el("div", {},
-          el("p", {}, "NEUROSYNC is part of the doctoral research of Puneet Tomar within the ", ext(LINKS.music, "MuSIC"),
+    el("section", { class: "section section--band" }, el("div", { class: "wrap split" },
+      el("div", { class: "rv" },
+        el("p", { class: "eyebrow mono" }, "The software"),
+        el("h2", { class: "h2" }, "Meet the NEUROSYNC experiment platform"),
+        el("p", { class: "s-lead" }, "The browser application that ran the study, rebuilt as open software: protocol files, built-in questionnaires, ",
+          "operator controls and a timestamped record of every session, exported as JSON and CSV. No installation, no server."),
+        el("div", { class: "cta-row" },
+          el("a", { class: "btn btn--solid", href: "#/platform" }, "Explore the platform", arrow()),
+          ext(LINKS.source, el("span", {}, "Source code"), { class: "btn btn--line" }))),
+      el("div", { class: "rv" }, productMock()))),
+
+    el("section", { class: "section", id: "outputs" }, el("div", { class: "wrap" },
+      head("Open research outputs", "Protocol, data, software and code",
+        "Everything needed to understand, reuse or repeat the study is published with a persistent identifier."),
+      el("div", { class: "grid grid--2" }, OUTPUTS.map((o) => el("a", { class: "card card--link rv", href: o.href, target: "_blank", rel: "noopener" },
+        el("p", { class: "eyebrow mono" }, o.kind), el("h3", { class: "h3" }, o.title), el("p", {}, o.note),
+        el("p", { class: "card__id mono" }, `${o.where} · ${o.id}`), el("span", { class: "card__go" }, arrow())))),
+      el("div", { class: "studies rv" },
+        el("h3", { class: "h3" }, "Studies"),
+        el("ul", {}, STUDIES.map((s) => el("li", {},
+          el("span", { class: `status status--${s.status.toLowerCase().replace(/\s+/g, "-")} mono` }, s.status),
+          el("div", {}, el("strong", {}, s.title), el("span", { class: "muted" }, s.venue)))))))),
+
+    el("section", { class: "section section--band" }, el("div", { class: "wrap" },
+      head("Method", "Why the evidence holds up"),
+      el("ol", { class: "principles" }, PRINCIPLES.map((p, i) => el("li", { class: "rv" },
+        el("span", { class: "flow__n mono" }, String(i + 1).padStart(2, "0")), el("h3", { class: "h3" }, p.title), el("p", {}, p.text)))))),
+
+    el("section", { class: "section", id: "team" }, el("div", { class: "wrap" },
+      head("People and affiliation", "Who is behind NEUROSYNC"),
+      el("div", { class: "grid grid--3" },
+        PEOPLE.map((p) => el("article", { class: "card person rv" },
+          el("div", { class: "avatar" }, initials(p.name)),
+          el("h3", { class: "h3" }, p.name), el("p", {}, p.role), el("p", { class: "muted small" }, AUTHOR.affiliation),
+          ext(`https://orcid.org/${p.orcid}`, `ORCID ${p.orcid}`, { class: "mono small" }))),
+        el("article", { class: "card rv" },
+          el("p", { class: "eyebrow mono" }, "Context"),
+          el("p", {}, "NEUROSYNC is part of the doctoral research of Puneet Tomar in the ", ext(LINKS.music, "MuSIC"),
             " Marie Skłodowska-Curie doctoral network on multi-sensory solutions for human-building resilience."),
-          el("p", {}, "The study was approved by the University of Perugia Ethical Board (Protocol 11/2024). All participants gave informed consent.")))),
+          el("p", { class: "muted small" }, "Approved by the University of Perugia Ethical Board (Protocol 11/2024). All participants gave informed consent."))),
+      el("div", { class: "cite rv" },
+        el("h3", { class: "h3" }, "How to cite"),
+        CITATIONS.map((c) => el("div", { class: "cite__row" },
+          el("span", { class: "eyebrow mono" }, c.label), el("p", {}, c.text),
+          el("button", { class: "btn btn--line btn--sm", type: "button", onclick: (e) => copy(c.text, e.currentTarget) }, "Copy")))))),
 
-    section("cite", "Cite", "How to cite NEUROSYNC",
-      el("div", { class: "citations" }, CITATIONS.map((c) =>
-        el("div", { class: "citation" }, el("p", { class: "card__kind" }, c.label), el("p", { class: "citation__text" }, c.text),
-          el("button", { class: "button button--small", type: "button", onclick: (e) => copy(c.text, e.currentTarget) }, "Copy"))))));
+    el("section", { class: "closing" }, el("div", { class: "wrap closing__in rv" },
+      el("h2", { class: "h2" }, "Run the protocol. Reuse the data. Build on the code."),
+      el("div", { class: "cta-row cta-row--center" },
+        el("a", { class: "btn btn--solid", href: "#/platform" }, "Open the platform", arrow()),
+        ext(LINKS.dataset, el("span", {}, "Request the dataset"), { class: "btn btn--line" }),
+        ext(LINKS.project, el("span", {}, "Code and results"), { class: "btn btn--line" })))));
 }
+
+const initials = (name) => { const w = name.split(" "); return `${w[0][0]}${w.at(-1)[0]}`; };
 
 function copy(text, button) {
   navigator.clipboard?.writeText(text).then(() => {

@@ -12,7 +12,7 @@ async function answerSurvey(page) {
 test("a full study session is recorded and exportable", async ({ page }) => {
   test.setTimeout(180_000);
   await page.goto("/?speed=0.01");
-  await expect(page.getByRole("heading", { name: "NEUROSYNC experiment platform" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Multisensory experiments in the browser" })).toBeVisible();
 
   // Setup rejects an invalid participant id.
   await page.getByLabel("Participant ID").fill("X1");
@@ -100,13 +100,19 @@ test("an unfinished session can be resumed after a reload", async ({ page }) => 
 test("the project page is the landing page and the header toggles between project and platform", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".page-toggle__item.is-active")).toHaveText("Project");
-  await expect(page.getByRole("heading", { name: "One visit, one fixed sequence" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "One visit, seven steps, one fixed order" })).toBeVisible();
+  // Session explorer: lighting switch and phase details.
+  await page.getByRole("button", { name: "Blue" }).click();
+  await expect(page.locator(".light-info")).toContainText("4359 K");
+  await page.getByRole("tab", { name: /Block 2/ }).click();
+  await expect(page.locator(".phase-detail")).toContainText("visual illusions");
+  await expect(page.locator(".phase-detail")).toContainText("40 Hz");
   await expect(page.locator(".site-footer")).toContainText("University of Perugia");
   await expect(page.locator(".site-footer")).toContainText("101073357");
   await expect(page.locator(".site-footer")).not.toContainText("Denmark");
   await page.locator(".page-toggle").getByRole("link", { name: "Platform" }).click();
   await expect(page).toHaveURL(/#\/platform$/);
-  await expect(page.getByRole("heading", { name: "NEUROSYNC experiment platform" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Multisensory experiments in the browser" })).toBeVisible();
   await expect(page.locator(".page-toggle__item.is-active")).toHaveText("Platform");
   await page.locator(".page-toggle").getByRole("link", { name: "Project" }).click();
   await expect(page.locator(".page-toggle__item.is-active")).toHaveText("Project");
@@ -116,6 +122,7 @@ test("page screenshots for review", async ({ page }) => {
   for (const [name, url, width] of [["project-desktop", "/", 1280], ["platform-desktop", "/#/platform", 1280], ["project-mobile", "/", 390], ["platform-mobile", "/#/platform", 390]]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(url);
+    await page.locator(".site-footer").waitFor();
     await page.waitForLoadState("networkidle");
     await page.screenshot({ path: `screenshots/${name}.png`, fullPage: true });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
