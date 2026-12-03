@@ -35,6 +35,14 @@ python3 -m http.server 8000
 
 Then open `http://localhost:8000`.
 
+## Related resources
+
+- Live platform: <https://ptomar.com/neurosync-platform/>
+- Software archive (all versions): <https://doi.org/10.5281/zenodo.19356073>
+- Study protocol: <https://doi.org/10.17504/protocols.io.rm7vz4e52lx1/v1>
+- Study dataset: <https://doi.org/10.5281/zenodo.20733804>
+- Study analysis code and results: <https://github.com/tomarp/neurosync>
+
 ## Citation
 
 If you reuse or reference this software, use the repository citation metadata in `CITATION.cff`.

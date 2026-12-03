@@ -5,7 +5,9 @@ type: software
 authors:
   - family-names: Tomar
     given-names: Puneet
-repository-code: "https://github.com/neurosync-platform"
+repository-code: "https://github.com/tomarp/neurosync-platform"
+url: "https://ptomar.com/neurosync-platform/"
+doi: 10.5281/zenodo.19356073
 license: MIT
 version: 1.0.0
 date-released: 2026-03-31
@@ -20,3 +22,16 @@ keywords:
   - static web app
   - experiment runner
   - multimodal protocol
+references:
+  - type: generic
+    title: "NEUROSYNC: Multimodal auditory stimulation under chromatic ambient lighting"
+    doi: 10.17504/protocols.io.rm7vz4e52lx1/v1
+    authors:
+      - family-names: Tomar
+        given-names: Puneet
+  - type: software
+    title: NEUROSYNC study analysis repository
+    url: "https://github.com/tomarp/neurosync"
+    authors:
+      - family-names: Tomar
+        given-names: Puneet

@@ -15,5 +15,26 @@
     "experiment runner",
     "multimodal protocol"
   ],
-  "notes": "Build repository_root before publication. Review repository URL, DOI, and author metadata before releasing a public software record."
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/tomarp/neurosync-platform",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "10.17504/protocols.io.rm7vz4e52lx1/v1",
+      "relation": "isSupplementTo",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.5281/zenodo.20733804",
+      "relation": "isSupplementTo",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "https://github.com/tomarp/neurosync",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ]
 }
