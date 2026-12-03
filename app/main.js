@@ -8,8 +8,9 @@ import { timeClusterFor } from "./core/time-cluster.js";
 import { createRecord, logEvent } from "./core/record.js";
 import { buildExports } from "./core/export.js";
 import { createStore, makeSessionId } from "./core/store.js";
-import { siteHeader, siteFooter } from "./ui/site.js";
-import { projectPage } from "./project.js";
+import { siteNav, siteFooter, revealOnScroll, arrow, scrollToId } from "./ui/site.js";
+import { projectPage, PROJECT_SECTIONS } from "./project.js";
+import { platformIntro, platformOutro, PLATFORM_SECTIONS } from "./platform-page.js";
 import { LINKS as INFO_LINKS, PROJECT_FULL } from "./info.js";
 
 export const APP = { name: "NEUROSYNC experiment platform", version: "2.0.0" };
@@ -55,7 +56,9 @@ function environment() {
 
 // --- views -------------------------------------------------------------------------------------
 
-const topbar = () => siteHeader("platform", APP.version);
+const topbar = () => siteNav("platform", PLATFORM_SECTIONS,
+  el("button", { type: "button", class: "btn btn--solid btn--sm nav__cta", onclick: () => scrollToId("console") }, "Run a session", arrow()));
+const shell = (...children) => el("main", { class: "site site--platform" }, el("div", { class: "wrap wrap--top" }, children));
 
 function aboutPanel(protocol) {
   const minutes = Math.round(timedDurationSeconds(protocol) / 60);
@@ -153,30 +156,35 @@ async function renderHome() {
   runner = null;
   document.body.classList.remove("is-running");
   document.title = "NEUROSYNC experiment platform · Multisensory experiments in the browser";
-  mount(app, topbar(), el("main", { class: "home" }, el("p", {}, "Loading protocol…")));
+  delete document.body.dataset.light;
+  mount(app, topbar(), shell(el("p", { class: "note" }, "Loading protocol…")));
   const path = params.get("protocol") ?? DEFAULT_PROTOCOL;
   let loaded;
   try {
     loaded = await loadProtocol(path);
   } catch (e) {
-    mount(app, topbar(), el("main", { class: "home" }, el("p", { class: "form-error" }, `Could not load the protocol: ${e.message}`)));
+    mount(app, topbar(), shell(el("p", { class: "form-error" }, `Could not load the protocol: ${e.message}`)));
     return;
   }
   const { protocol, surveys, errors } = loaded;
   if (errors.length) {
-    mount(app, topbar(), el("main", { class: "home" },
-      el("h1", {}, "The protocol definition has problems"),
+    mount(app, topbar(), shell(
+      el("h1", { class: "h2" }, "The protocol definition has problems"),
       el("ul", {}, errors.map((e) => el("li", {}, e)))));
     return;
   }
-  mount(app, topbar(), el("main", { class: "home" },
-    el("section", { class: "hero" },
-      el("h1", {}, "NEUROSYNC experiment platform"),
-      el("p", { class: "tagline" }, "Multisensory experiments in the browser · NEUROSYNC: Neurophysiological Synchronization in Multisensory Environments"),
-      el("p", { class: "lead" }, "Browser-based runner for multimodal human-building experiments: auditory stimulation, cognitive tasks and surveys under controlled ambient conditions, with a timestamped record of every session. ",
-        "It ran the ", el("a", { href: "#/project" }, "NEUROSYNC study"), ".")),
-    el("div", { class: "home-grid" }, setupForm(protocol, surveys), aboutPanel(protocol)),
-    sessionsPanel((id) => resumeSession(id, protocol, surveys))), siteFooter(APP.version));
+  const runDemo = () => document.querySelector('form.setup button[value="demo"]')?.click();
+  mount(app, topbar(), el("main", { class: "site site--platform" },
+    platformIntro(APP.version, runDemo),
+    el("section", { class: "section", id: "console" }, el("div", { class: "wrap" },
+      el("div", { class: "s-head" },
+        el("p", { class: "eyebrow mono" }, "Session console"),
+        el("h2", { class: "h2" }, "Run a NEUROSYNC session"),
+        el("p", { class: "s-lead" }, "Set up the participant and condition, then start. Use the demo to see every stage at ten times speed.")),
+      el("div", { class: "home-grid" }, setupForm(protocol, surveys), aboutPanel(protocol)),
+      sessionsPanel((id) => resumeSession(id, protocol, surveys)))),
+    platformOutro()), siteFooter(APP.version));
+  revealOnScroll(app);
 }
 
 function startSession({ protocol, surveys, mode, setup, checklist }) {
@@ -247,7 +255,7 @@ function renderDone(record) {
   document.body.classList.remove("is-running");
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   const files = buildExports(record);
-  mount(app, topbar(), el("main", { class: "home" },
+  mount(app, topbar(), shell(
     el("section", { class: "panel panel--primary" },
       el("h1", {}, record.session.status === "completed" ? "Session complete" : "Session ended"),
       el("p", {}, `Session ${record.session.sessionId}: ${record.events.length} events, ${record.trials.length} trials, ${Object.keys(record.surveys).length} surveys recorded.`),
@@ -287,7 +295,9 @@ function renderProject() {
   runner = null;
   document.body.classList.remove("is-running");
   document.title = `NEUROSYNC · ${PROJECT_FULL}`;
-  mount(app, siteHeader("project", APP.version), projectPage(), siteFooter(APP.version));
+  mount(app, siteNav("project", PROJECT_SECTIONS, el("a", { class: "btn btn--solid btn--sm nav__cta", href: "#/platform" }, "Launch platform", arrow())),
+    projectPage(), siteFooter(APP.version));
+  revealOnScroll(app);
 }
 
 /** "#/platform" opens the platform; any other address shows the project page. Platform parameters open the platform. */
