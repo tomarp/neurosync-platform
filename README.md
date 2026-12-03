@@ -1,8 +1,19 @@
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="visuals/logo/neurosync-logo-dark.svg">
+  <img src="visuals/logo/neurosync-logo-light.svg" alt="NEUROSYNC: Neurophysiological Synchronization in Multisensory Environments" width="560">
+</picture>
+
 # NEUROSYNC experiment platform
 
 ### Multisensory experiments in the browser
 
-*NEUROSYNC: Neurophysiological Synchronization in Multisensory Environments*
+[![Live](https://img.shields.io/badge/live-neurosync.ptomar.com-2fd2ff)](https://neurosync.ptomar.com)
+[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.19356073-1682d4)](https://doi.org/10.5281/zenodo.19356073)
+[![License: MIT](https://img.shields.io/badge/license-MIT-22c55e)](LICENSE)
+
+</div>
 
 The NEUROSYNC experiment platform runs multimodal human-building experiments in a web browser.
 It guides the participant through each stage of a session, plays the auditory
@@ -15,7 +26,7 @@ with their own devices; the record supports aligning them.
   (v2.0.0: https://doi.org/10.5281/zenodo.24793961; v1.0.0, used for data collection: https://doi.org/10.5281/zenodo.19356074)
 - **Study protocol:** https://doi.org/10.17504/protocols.io.rm7vz4e52lx1/v1
 - **Study dataset:** https://doi.org/10.5281/zenodo.20733804
-- **Analysis code and results:** https://github.com/tomarp/neurosync
+- **Analysis code and results:** https://github.com/tomarp/neurosync-project
 
 ## The NEUROSYNC session
 

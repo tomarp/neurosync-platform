@@ -5,6 +5,8 @@
 - Full name: NEUROSYNC experiment platform: multisensory experiments in the browser.
   NEUROSYNC stands for Neurophysiological Synchronization in Multisensory Environments.
 - Offline cache renewed so returning browsers load the renamed pages.
+- New NEUROSYNC logo: refined symbol, outlined wordmark with the full name, dark and
+  light versions, PNG and maskable app icons, and a social preview image.
 
 ## 2.0.0 (2026-12)
 

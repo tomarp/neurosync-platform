@@ -44,7 +44,7 @@ references:
         given-names: Puneet
   - type: software
     title: NEUROSYNC study analysis repository
-    url: "https://github.com/tomarp/neurosync"
+    url: "https://github.com/tomarp/neurosync-project"
     authors:
       - family-names: Tomar
         given-names: Puneet

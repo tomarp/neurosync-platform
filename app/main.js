@@ -16,7 +16,7 @@ const LINKS = {
   dataset: "https://doi.org/10.5281/zenodo.20733804",
   software: "https://doi.org/10.5281/zenodo.19356073",
   source: "https://github.com/tomarp/neurosync-platform",
-  analysis: "https://github.com/tomarp/neurosync",
+  analysis: "https://github.com/tomarp/neurosync-project",
 };
 
 const clock = { now: () => Date.now(), monotonic: () => performance.now() };
@@ -61,7 +61,7 @@ function environment() {
 function topbar() {
   return el("header", { class: "topbar" },
     el("a", { class: "brand", href: "./" },
-      el("img", { src: "visuals/logo/neurosync-logo.svg", alt: "NEUROSYNC" })),
+      el("img", { src: "visuals/logo/neurosync-logo-compact-dark.svg", alt: "NEUROSYNC" })),
     el("span", { class: "topbar__version" }, `Platform v${APP.version}`));
 }
 
