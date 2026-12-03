@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Full name: NEUROSYNC experiment platform: multisensory experiments in the browser.
+  NEUROSYNC stands for Neurophysiological Synchronization in Multisensory Environments.
+- Offline cache renewed so returning browsers load the renamed pages.
+
 ## 2.0.0 (2026-12)
 
 A rebuild of the platform as a single-page application that records sessions.

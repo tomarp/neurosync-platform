@@ -1,6 +1,10 @@
-# NEUROSYNC Platform
+# NEUROSYNC experiment platform
 
-NEUROSYNC Platform runs multimodal human-building experiments in a web browser.
+### Multisensory experiments in the browser
+
+*NEUROSYNC: Neurophysiological Synchronization in Multisensory Environments*
+
+The NEUROSYNC experiment platform runs multimodal human-building experiments in a web browser.
 It guides the participant through each stage of a session, plays the auditory
 stimuli, presents the tasks and questionnaires, and keeps a timestamped record
 of everything that happens. Physiological, EEG and video recordings are made

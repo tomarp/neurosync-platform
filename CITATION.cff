@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: NEUROSYNC Platform
+title: "NEUROSYNC experiment platform: multisensory experiments in the browser"
 message: "If you use this software package, please cite the software record and the related study protocol."
 type: software
 authors:
@@ -21,8 +21,8 @@ license: MIT
 version: 2.0.0
 date-released: 2026-12-03
 abstract: >
-  Browser-based runner for multimodal human-building experiments, developed for the
-  NEUROSYNC study of auditory stimulation under chromatic ambient lighting. It presents
+  NEUROSYNC (Neurophysiological Synchronization in Multisensory Environments) experiment platform. Browser-based runner for
+  multimodal human-building experiments, developed for the NEUROSYNC study of auditory stimulation under chromatic ambient lighting. It presents
   a protocol defined in JSON (instructions, surveys, timed stages and audio or image
   task blocks), collects survey and task responses, and records a timestamped log of
   every stage, trial and operator action, exported as JSON and CSV. Data stay in the

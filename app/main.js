@@ -1,4 +1,4 @@
-// NEUROSYNC Platform: application entry point.
+// NEUROSYNC experiment platform: application entry point.
 
 import { el, mount, download } from "./ui/dom.js";
 import { SessionRunner } from "./ui/runner.js";
@@ -9,7 +9,7 @@ import { createRecord, logEvent } from "./core/record.js";
 import { buildExports } from "./core/export.js";
 import { createStore, makeSessionId } from "./core/store.js";
 
-export const APP = { name: "NEUROSYNC Platform", version: "2.0.0" };
+export const APP = { name: "NEUROSYNC experiment platform", version: "2.0.0" };
 const DEFAULT_PROTOCOL = "protocols/neurosync-2025.json";
 const LINKS = {
   protocol: "https://doi.org/10.17504/protocols.io.rm7vz4e52lx1/v1",
@@ -69,7 +69,7 @@ function aboutPanel(protocol) {
   const minutes = Math.round(timedDurationSeconds(protocol) / 60);
   return el("section", { class: "panel" },
     el("h2", {}, "About"),
-    el("p", {}, "NEUROSYNC Platform runs a multimodal experiment session in the browser. It presents each stage of the protocol, ",
+    el("p", {}, "The NEUROSYNC experiment platform runs a multimodal experiment session in the browser. It presents each stage of the protocol, ",
       "plays the auditory stimuli, collects survey and task responses, and records a timestamped log of every stage, trial and operator action. ",
       "Physiological, EEG and video recordings are made with their own devices; the event log supports aligning them."),
     el("p", {}, `Protocol: ${protocol.title} (${protocol.stages.length} stages, about ${minutes} minutes of timed stages plus self-paced surveys).`),
@@ -178,7 +178,8 @@ async function renderHome() {
   }
   mount(app, topbar(), el("main", { class: "home" },
     el("section", { class: "hero" },
-      el("h1", {}, "NEUROSYNC Platform"),
+      el("h1", {}, "NEUROSYNC experiment platform"),
+      el("p", { class: "tagline" }, "Multisensory experiments in the browser · NEUROSYNC: Neurophysiological Synchronization in Multisensory Environments"),
       el("p", { class: "lead" }, "Browser-based runner for multimodal human-building experiments: auditory stimulation, cognitive tasks and surveys under controlled ambient conditions, with a timestamped record of every session.")),
     el("div", { class: "home-grid" }, setupForm(protocol, surveys), aboutPanel(protocol)),
     sessionsPanel((id) => resumeSession(id, protocol, surveys)),
