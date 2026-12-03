@@ -2,18 +2,49 @@
   "title": "NEUROSYNC Platform",
   "upload_type": "software",
   "license": "MIT",
-  "description": "Static participant-facing experiment runner for the NEUROSYNC multimodal auditory stimulation study under chromatic ambient lighting.",
+  "description": "<p>Browser-based runner for multimodal human-building experiments, developed for the NEUROSYNC study of auditory stimulation under chromatic ambient lighting.</p><p>Version 2.0.0 is a single-page application driven by protocol files. It presents instructions, built-in questionnaires, timed stages and audio or image task blocks; records every stage, trial, stimulus, response and operator action with UTC and monotonic time; and exports each session as JSON and CSV. The included protocol reproduces the NEUROSYNC data-collection procedure (150 s acclimation, 300 s eyes-open baseline, two blocks of ten 60 s trials with 10 Hz and 40 Hz binaural-beat background audio, entry and post-task surveys). Data stay in the browser until exported; the application works offline.</p><p>Live: https://neurosync.ptomar.com. Earlier versions (v1.x) are the static page sequence; see docs/version-history.md.</p>",
   "creators": [
     {
-      "name": "Tomar, Puneet"
+      "name": "Tomar, Puneet",
+      "orcid": "0000-0002-5168-5471",
+      "affiliation": "Environmental Applied Physics Laboratory (CIRIAF), Department of Engineering, University of Perugia"
     }
   ],
   "keywords": [
     "auditory stimulation",
     "chromatic ambient lighting",
-    "static web app",
     "experiment runner",
+    "web application",
+    "human-building interaction",
+    "event logging",
     "multimodal protocol"
   ],
-  "notes": "Build repository_root before publication. Review repository URL, DOI, and author metadata before releasing a public software record."
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/tomarp/neurosync-platform",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://neurosync.ptomar.com",
+      "relation": "isDocumentedBy",
+      "scheme": "url"
+    },
+    {
+      "identifier": "10.17504/protocols.io.rm7vz4e52lx1/v1",
+      "relation": "isSupplementTo",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.5281/zenodo.20733804",
+      "relation": "isSupplementTo",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "https://github.com/tomarp/neurosync",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ],
+  "version": "2.0.0"
 }

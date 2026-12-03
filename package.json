@@ -1,0 +1,16 @@
+{
+  "name": "neurosync-platform",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Browser-based runner for the NEUROSYNC multimodal human-building experiment.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test tests/unit.test.mjs",
+    "test:e2e": "playwright test",
+    "serve": "python3 -m http.server 8080"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.48.2"
+  }
+}

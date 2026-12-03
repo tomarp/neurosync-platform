@@ -1,0 +1,130 @@
+{
+  "format": "neurosync-protocol/1",
+  "id": "neurosync-2025",
+  "version": "1.0.0",
+  "title": "NEUROSYNC: Multimodal auditory stimulation under chromatic ambient lighting",
+  "description": "Fixed-order single-session protocol used for data collection in February–March 2025: entry survey, acclimation, eyes-open resting baseline, a verbal-semantic task with 10 Hz binaural-beat background audio, a post-task survey, a visuospatial task with 40 Hz binaural-beat background audio, and a final post-task survey.",
+  "reference": "https://doi.org/10.17504/protocols.io.rm7vz4e52lx1/v1",
+  "session": {
+    "participantIdPattern": "^P[0-9]{2}$",
+    "participantIdExample": "P01",
+    "timezone": "Europe/Rome",
+    "conditions": [
+      { "id": "red", "label": "Red ambient lighting" },
+      { "id": "blue", "label": "Blue ambient lighting" }
+    ],
+    "timeClusters": [
+      { "id": "t1", "label": "Early", "start": "00:00", "end": "11:25" },
+      { "id": "t2", "label": "Late morning", "start": "11:25", "end": "13:53" },
+      { "id": "t3", "label": "Mid-afternoon", "start": "13:53", "end": "15:43" },
+      { "id": "t4", "label": "Late day", "start": "15:43", "end": "24:00" }
+    ]
+  },
+  "stages": [
+    {
+      "id": "welcome",
+      "type": "instructions",
+      "title": "Welcome",
+      "lines": [
+        "Please set your phone to silent mode and avoid using it.",
+        "Adjust your chair to a comfortable position.",
+        "Keep an eye on the timer shown on screen.",
+        "Submit each response before the timer runs out.",
+        "When asked, put on the headphones from the table."
+      ],
+      "buttonLabel": "Continue"
+    },
+    {
+      "id": "survey_pre_experiment",
+      "type": "survey",
+      "title": "Entry survey",
+      "survey": "surveys/pre_experiment.json"
+    },
+    {
+      "id": "acclimation",
+      "type": "timer",
+      "title": "Acclimation",
+      "text": "Please sit comfortably and get used to the room. The next stage starts automatically.",
+      "seconds": 150
+    },
+    {
+      "id": "baseline",
+      "type": "timer",
+      "title": "Eyes-open resting baseline",
+      "text": "Stay in a resting position, keep your eyes open, and keep body movement to a minimum.",
+      "seconds": 300
+    },
+    {
+      "id": "task1",
+      "type": "trials",
+      "title": "Verbal-semantic task",
+      "intro": "You will hear short spoken statements. For each one, choose the option that best describes it before the next statement begins. Please wear the headphones throughout this block.",
+      "backgroundAudio": "auditoryBeats/10HzBinauralBeats.mp3",
+      "backgroundLabel": "10 Hz binaural-beat background audio",
+      "trialSeconds": 60,
+      "stimulus": "audio",
+      "options": [
+        "There was an inconsistency in the sentence.",
+        "There was no inconsistency in the sentence.",
+        "There was an inconsistency in the sentence but it was corrected."
+      ],
+      "trials": [
+        { "id": "verbal_01", "audio": "auditoryText/audio_1.mp3" },
+        { "id": "verbal_02", "audio": "auditoryText/audio_2.mp3" },
+        { "id": "verbal_03", "audio": "auditoryText/audio_3.mp3" },
+        { "id": "verbal_04", "audio": "auditoryText/audio_4.mp3" },
+        { "id": "verbal_05", "audio": "auditoryText/audio_5.mp3" },
+        { "id": "verbal_06", "audio": "auditoryText/audio_6.mp3" },
+        { "id": "verbal_07", "audio": "auditoryText/audio_7.mp3" },
+        { "id": "verbal_08", "audio": "auditoryText/audio_8.mp3" },
+        { "id": "verbal_09", "audio": "auditoryText/audio_9.mp3" },
+        { "id": "verbal_10", "audio": "auditoryText/audio_10.mp3" }
+      ]
+    },
+    {
+      "id": "survey_post_task1",
+      "type": "survey",
+      "title": "Post-task survey 1",
+      "survey": "surveys/post_task.json"
+    },
+    {
+      "id": "task2",
+      "type": "trials",
+      "title": "Visuospatial task",
+      "intro": "You will see a series of visual illusions. For each one, look for the hidden target and report whether you solved it before the next image appears. Please keep the headphones on.",
+      "backgroundAudio": "auditoryBeats/40HzBinauralBeats.mp3",
+      "backgroundLabel": "40 Hz binaural-beat background audio",
+      "trialSeconds": 60,
+      "stimulus": "image",
+      "options": [
+        "I solved the puzzle.",
+        "I could not solve the puzzle.",
+        "I am not sure whether there is a solution."
+      ],
+      "trials": [
+        { "id": "visual_01", "image": "visuospatial/Dog-optical-illusion.jpg", "prompt": "Find the hidden human face in the picture." },
+        { "id": "visual_02", "image": "visuospatial/faceInCoffeeBean.jpg", "prompt": "Spot the hidden face in the coffee beans." },
+        { "id": "visual_03", "image": "visuospatial/HiddenTiger.jpg", "prompt": "Locate the hidden tiger in the image." },
+        { "id": "visual_04", "image": "visuospatial/countPandas.jpg", "prompt": "There are more than two pandas in this picture. Can you spot them all?" },
+        { "id": "visual_05", "image": "visuospatial/countHumanFaces.webp", "prompt": "Count six or more human faces in the image." },
+        { "id": "visual_06", "image": "visuospatial/ninePeopleFaces2.jpg", "prompt": "See if you can count nine people in this illusion." },
+        { "id": "visual_07", "image": "visuospatial/horseFaces.webp", "prompt": "Identify more than ten horse faces in the picture." },
+        { "id": "visual_08", "image": "visuospatial/HowmanyAnimals.webp", "prompt": "Spot and count eighteen different animals in the image." },
+        { "id": "visual_09", "image": "visuospatial/sixteenFaces.jpg", "prompt": "Count sixteen faces in the picture." },
+        { "id": "visual_10", "image": "visuospatial/thirteenHiddenFaces.webp", "prompt": "Find all thirteen hidden faces." }
+      ]
+    },
+    {
+      "id": "survey_post_task2",
+      "type": "survey",
+      "title": "Post-task survey 2",
+      "survey": "surveys/post_task.json"
+    },
+    {
+      "id": "finish",
+      "type": "end",
+      "title": "Session complete",
+      "text": "Thank you for taking part. Please remove the headphones and wait for the researcher."
+    }
+  ]
+}

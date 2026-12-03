@@ -5,18 +5,39 @@ type: software
 authors:
   - family-names: Tomar
     given-names: Puneet
-repository-code: "https://github.com/neurosync-platform"
+    orcid: "https://orcid.org/0000-0002-5168-5471"
+    affiliation: "Environmental Applied Physics Laboratory (CIRIAF), Department of Engineering, University of Perugia"
+repository-code: "https://github.com/tomarp/neurosync-platform"
+url: "https://neurosync.ptomar.com"
+doi: 10.5281/zenodo.19356073
 license: MIT
-version: 1.0.0
-date-released: 2026-03-31
+version: 2.0.0
+date-released: 2026-12-03
 abstract: >
-  Static participant-facing experiment runner for the NEUROSYNC multimodal auditory
-  stimulation study under chromatic ambient lighting, including baseline survey,
-  acclimation, baseline recording, verbal-semantic audio trials,
-  visuospatial image trials, and two post-task surveys.
+  Browser-based runner for multimodal human-building experiments, developed for the
+  NEUROSYNC study of auditory stimulation under chromatic ambient lighting. It presents
+  a protocol defined in JSON (instructions, surveys, timed stages and audio or image
+  task blocks), collects survey and task responses, and records a timestamped log of
+  every stage, trial and operator action, exported as JSON and CSV. Data stay in the
+  browser until exported; the application also works offline.
 keywords:
   - auditory stimulation
   - chromatic ambient lighting
-  - static web app
   - experiment runner
+  - web application
+  - human-building interaction
+  - event logging
   - multimodal protocol
+references:
+  - type: generic
+    title: "NEUROSYNC: Multimodal auditory stimulation under chromatic ambient lighting"
+    doi: 10.17504/protocols.io.rm7vz4e52lx1/v1
+    authors:
+      - family-names: Tomar
+        given-names: Puneet
+  - type: software
+    title: NEUROSYNC study analysis repository
+    url: "https://github.com/tomarp/neurosync"
+    authors:
+      - family-names: Tomar
+        given-names: Puneet
