@@ -81,7 +81,7 @@ export function siteNav(page, sections, cta) {
 /** Row of partner and funder logos, each centred in an identical frame. */
 export function partnerLogos() {
   return el("div", { class: "logo-tiles" }, PARTNERS.map((p) =>
-    ext(p.href, el("img", { src: p.src, alt: p.alt, style: `height:${p.h}px`, loading: "lazy" }), { class: "logo-tile", title: p.alt })));
+    ext(p.href, el("img", { src: p.src, alt: p.alt, style: `height:${p.h}px` }), { class: "logo-tile", title: p.alt })));
 }
 
 /** Illustrative screenshot of a running session, drawn in HTML. */
@@ -126,7 +126,7 @@ export function siteFooter(version) {
         el("p", { class: "f-funding" }, FUNDING)),
       el("div", { class: "f-grid" },
         el("div", { class: "f-brand" },
-          el("img", { src: "visuals/logo/neurosync-logo-dark.svg", alt: `NEUROSYNC: ${PROJECT_FULL}`, class: "f-logo", loading: "lazy" }),
+          el("img", { src: "visuals/logo/neurosync-logo-dark.svg", alt: `NEUROSYNC: ${PROJECT_FULL}`, class: "f-logo" }),
           el("p", {}, AUTHOR.affiliation),
           el("p", {}, el("a", { href: `mailto:${AUTHOR.email}` }, AUTHOR.email))),
         col("Project", el("a", { href: "#/project" }, "Overview"), ext(LINKS.protocol, "Protocol"), ext(LINKS.dataset, "Dataset"),

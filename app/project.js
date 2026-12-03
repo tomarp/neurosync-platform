@@ -157,7 +157,7 @@ export function projectPage() {
       head("People and affiliation", "Who is behind NEUROSYNC"),
       el("div", { class: "grid grid--3" },
         PEOPLE.map((p) => el("article", { class: "card person rv" },
-          el("div", { class: "avatar" }, p.name.split(" ").map((w) => w[0]).join("").slice(0, 2)),
+          el("div", { class: "avatar" }, initials(p.name)),
           el("h3", { class: "h3" }, p.name), el("p", {}, p.role), el("p", { class: "muted small" }, AUTHOR.affiliation),
           ext(`https://orcid.org/${p.orcid}`, `ORCID ${p.orcid}`, { class: "mono small" }))),
         el("article", { class: "card rv" },
@@ -178,6 +178,8 @@ export function projectPage() {
         ext(LINKS.dataset, el("span", {}, "Request the dataset"), { class: "btn btn--line" }),
         ext(LINKS.project, el("span", {}, "Code and results"), { class: "btn btn--line" })))));
 }
+
+const initials = (name) => { const w = name.split(" "); return `${w[0][0]}${w.at(-1)[0]}`; };
 
 function copy(text, button) {
   navigator.clipboard?.writeText(text).then(() => {

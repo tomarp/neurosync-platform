@@ -122,6 +122,7 @@ test("page screenshots for review", async ({ page }) => {
   for (const [name, url, width] of [["project-desktop", "/", 1280], ["platform-desktop", "/#/platform", 1280], ["project-mobile", "/", 390], ["platform-mobile", "/#/platform", 390]]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(url);
+    await page.locator(".site-footer").waitFor();
     await page.waitForLoadState("networkidle");
     await page.screenshot({ path: `screenshots/${name}.png`, fullPage: true });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
