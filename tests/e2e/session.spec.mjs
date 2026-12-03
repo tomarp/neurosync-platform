@@ -12,7 +12,7 @@ async function answerSurvey(page) {
 test("a full study session is recorded and exportable", async ({ page }) => {
   test.setTimeout(180_000);
   await page.goto("/?speed=0.01");
-  await expect(page.getByRole("heading", { name: "NEUROSYNC Platform" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "NEUROSYNC experiment platform" })).toBeVisible();
 
   // Setup rejects an invalid participant id.
   await page.getByLabel("Participant ID").fill("X1");

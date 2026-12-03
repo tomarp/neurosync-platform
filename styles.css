@@ -34,6 +34,7 @@ h2 { font-size: 1.15rem; color: var(--accent); }
 
 .hero { margin-bottom: 1.5rem; }
 .lead { font-size: 1.1rem; color: var(--muted); max-width: 60ch; }
+.tagline { margin: -0.2rem 0 0.8rem; font-weight: 600; letter-spacing: 0.01em; color: var(--accent, var(--muted)); }
 .note { color: var(--muted); font-size: 0.9rem; }
 .home-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; margin-bottom: 1.25rem; }
 .panel {

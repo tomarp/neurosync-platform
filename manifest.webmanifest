@@ -1,7 +1,7 @@
 {
-  "name": "NEUROSYNC Platform",
+  "name": "NEUROSYNC experiment platform",
   "short_name": "NEUROSYNC",
-  "description": "Browser-based runner for multimodal human-building experiments.",
+  "description": "NEUROSYNC (Neurophysiological Synchronization in Multisensory Environments) experiment platform: multisensory experiments in the browser.",
   "start_url": "./",
   "display": "fullscreen",
   "background_color": "#07101d",
