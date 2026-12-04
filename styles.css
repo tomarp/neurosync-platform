@@ -100,6 +100,7 @@ h1, h2, h3 { text-wrap: balance; margin: 0 0 0.6rem; line-height: 1.15; }
 .hero--full { min-height: 100svh; display: grid; place-items: center; padding: 7.5rem 0 5rem; text-align: center; }
 .hero--full .hero__in { display: grid; justify-items: center; }
 .hero--full .hero__sub { margin-inline: auto; }
+.hero__title { font-size: clamp(2rem, 5.2vw, 4.3rem); max-width: 20ch; margin-inline: auto; hyphens: manual; overflow-wrap: break-word; }
 .hero__glow { position: absolute; inset: -20% -10% auto; height: 120%; pointer-events: none; z-index: 0; transition: background 1.2s var(--ease);
   background: radial-gradient(40% 38% at 22% 30%, rgba(255, 107, 94, 0.16), transparent 70%),
               radial-gradient(42% 40% at 78% 34%, rgba(79, 141, 255, 0.2), transparent 70%),
