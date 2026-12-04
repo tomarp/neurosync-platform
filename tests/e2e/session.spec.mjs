@@ -148,6 +148,9 @@ test("the section tracker follows the reader", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   await expect(page.locator(".tracker__item")).toHaveCount(9);
+  await expect(page.locator(".tracker__item").first()).toHaveText("Overview");   // names only, no numbering
+  // Sections stack: a section that has been read stays in place while the next one slides over it.
+  await expect(page.locator("main > .sheet")).toHaveCount(9);
   await page.locator(".tracker").getByRole("button", { name: /Session/ }).click();
   await expect(page.locator('.tracker__item[aria-current="location"]')).toContainText("Session");
   // Deep link from the footer opens the team section.
@@ -156,7 +159,7 @@ test("the section tracker follows the reader", async ({ page }) => {
   // Phones: a floating pill with a section menu.
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto("/");
-  await page.evaluate(() => document.getElementById("publications").scrollIntoView());
+  await page.evaluate(() => scrollTo(0, document.getElementById("publications").getBoundingClientRect().top + scrollY));
   await expect(page.locator(".pill__label")).toHaveText("Publications");
   await page.locator(".pill__btn").click();
   await page.locator(".pill__menu").getByRole("button", { name: /Method/ }).click();
@@ -184,6 +187,15 @@ test("page screenshots for review", async ({ page }) => {
   await page.locator(".pill__btn").click();
   await page.waitForTimeout(500);
   await page.screenshot({ path: "screenshots/tracker-mobile.png" });
+  // Stacked sections, half-way through a transition.
+  for (const [name, width, height] of [["stack-desktop", 1440, 900], ["stack-mobile", 390, 844]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await page.locator(".site-footer").waitFor();
+    await page.evaluate(() => scrollTo(0, document.getElementById("session").getBoundingClientRect().top + scrollY - innerHeight * 0.5));
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: `screenshots/${name}.png` });
+  }
   // A demo in progress, with its exit button.
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/#/platform");

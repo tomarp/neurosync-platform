@@ -107,7 +107,8 @@ function outputCard(o) {
 export function projectPage() {
   const quick = (node) => el("li", {}, node);
   return el("main", { class: "site site--project" },
-    el("section", { class: "hero hero--full", id: "top" },
+    el("div", { class: "sheet sheet--first", id: "top" },
+    el("section", { class: "hero hero--full" },
       el("div", { class: "hero__glow", "aria-hidden": "true" }),
       el("div", { class: "hero__in wrap" },
         el("div", { class: "hero__mark" }, liveMark(176)),
@@ -128,14 +129,14 @@ export function projectPage() {
             quick(el("button", { type: "button", onclick: () => scrollToId("resources") }, "Cite")))))),
 
     el("section", { class: "stats" }, el("div", { class: "wrap stats__in" },
-      STATS.map((s) => el("div", { class: "stat rv" }, el("span", { class: "stat__v" }, s.value), el("span", { class: "stat__l" }, s.label))))),
+      STATS.map((s) => el("div", { class: "stat rv" }, el("span", { class: "stat__v" }, s.value), el("span", { class: "stat__l" }, s.label)))))),
 
-    el("section", { class: "section", id: "resources" }, el("div", { class: "wrap" },
+    el("section", { class: "section sheet", id: "resources" }, el("div", { class: "wrap" },
       head("Open research outputs", "Protocol, data, software and code",
         "Everything needed to understand, reuse or repeat the study is published with a persistent identifier. Each card carries its citation."),
       el("div", { class: "grid grid--2" }, OUTPUTS.map(outputCard)))),
 
-    el("section", { class: "section section--band", id: "publications" }, el("div", { class: "wrap" },
+    el("section", { class: "section section--band sheet", id: "publications" }, el("div", { class: "wrap" },
       head("Publications", "Studies from NEUROSYNC", "Each study is analysed from the published dataset; its code and results are in the project repository."),
       el("ul", { class: "studies rv" }, STUDIES.map((s) => el("li", {},
         el("span", { class: `status status--${s.status.toLowerCase().replace(/\s+/g, "-")} mono` }, s.status),
@@ -143,7 +144,7 @@ export function projectPage() {
       el("p", { class: "fine rv" }, "Links to the articles are added here as they are published. Study code and results: ",
         ext(`${LINKS.project}/tree/main/studies`, "neurosync-project/studies"), "."))),
 
-    el("section", { class: "section", id: "study" }, el("div", { class: "wrap" },
+    el("section", { class: "section sheet", id: "study" }, el("div", { class: "wrap" },
       head("The question", "Buildings act on every sense at once. Most experiments measure one sense, with one signal.",
         "NEUROSYNC combines coloured ambient light, rhythmic auditory stimulation and cognitive demand in one controlled room, and records how brain, body and judgement respond together."),
       el("ol", { class: "flow" },
@@ -154,18 +155,18 @@ export function projectPage() {
       el("p", { class: "fine rv" }, "Setting: the ", ext(LINKS.nextroom, "NEXT.ROOM"), " test room, Environmental Applied Physics Lab, University of Perugia, ",
         "February–March 2025. Task type, beat frequency and position in the sequence are coupled by design, so their effects are not separated."))),
 
-    el("section", { class: "section section--band", id: "session" }, el("div", { class: "wrap" },
+    el("section", { class: "section section--band sheet", id: "session" }, el("div", { class: "wrap" },
       head("Inside a session", "One visit, seven steps, one fixed order",
         "Choose a lighting condition and click any phase to see what the participant did and what was recorded."),
       sessionExplorer())),
 
-    el("section", { class: "section", id: "data" }, el("div", { class: "wrap" },
+    el("section", { class: "section sheet", id: "data" }, el("div", { class: "wrap" },
       head("Data", "Four streams, one timeline"),
       el("div", { class: "grid grid--4" }, STREAMS.map((s) => el("article", { class: `card card--sig sig--${s.id} rv` },
         signal(s.id), el("p", { class: "eyebrow mono" }, s.device), el("h3", { class: "h3" }, s.name), el("p", {}, s.detail)))),
       el("p", { class: "fine mono rv" }, "Signals above are illustrative, not participant data."))),
 
-    el("section", { class: "section section--band", id: "platform" }, el("div", { class: "wrap split" },
+    el("section", { class: "section section--band sheet", id: "platform" }, el("div", { class: "wrap split" },
       el("div", { class: "rv" },
         el("p", { class: "eyebrow mono" }, "The software"),
         el("h2", { class: "h2" }, "Meet the NEUROSYNC experiment platform"),
@@ -176,27 +177,18 @@ export function projectPage() {
           ext(LINKS.source, [el("span", {}, "Source code"), external()], { class: "btn btn--line" }))),
       el("div", { class: "rv" }, productMock()))),
 
-    el("section", { class: "section", id: "method" }, el("div", { class: "wrap" },
+    el("section", { class: "section sheet", id: "method" }, el("div", { class: "wrap" },
       head("Method", "Why the evidence holds up"),
       el("ol", { class: "principles" }, PRINCIPLES.map((p, i) => el("li", { class: "rv" },
         el("span", { class: "flow__n mono" }, String(i + 1).padStart(2, "0")), el("h3", { class: "h3" }, p.title), el("p", {}, p.text)))))),
 
-    el("section", { class: "section section--band", id: "team" }, el("div", { class: "wrap" },
-      head("Team", "Who is behind NEUROSYNC"),
-      el("div", { class: "grid grid--3" },
-        PEOPLE.map((p) => el("article", { class: "card person rv" },
-          el("div", { class: "avatar" }, initials(p.name)),
-          el("h3", { class: "h3" }, p.name), el("p", {}, p.role),
-          el("p", { class: "person__links" },
-            ext(`https://orcid.org/${p.orcid}`, "ORCID"), p.github ? ext(p.github, "GitHub") : null, p.linkedin ? ext(p.linkedin, "LinkedIn") : null))),
-        el("article", { class: "card person rv" },
-          el("p", { class: "eyebrow mono" }, "Affiliation"),
-          el("h3", { class: "h3" }, "University of Perugia"),
-          el("p", {}, "Environmental Applied Physics Lab at CIRIAF, Department of Engineering, Perugia, Italy."),
-          el("p", { class: "muted small" }, "Part of the doctoral research of Puneet Tomar in the ", ext(LINKS.music, "MuSIC"),
-            " Marie Skłodowska-Curie doctoral network on multi-sensory solutions for human-building resilience. ",
-            "Approved by the University of Perugia Ethical Board (Protocol 11/2024); all participants gave informed consent."))))));
+    el("section", { class: "section section--slim sheet", id: "team" }, el("div", { class: "wrap team" },
+      el("p", { class: "eyebrow mono" }, "Team"),
+      el("ul", { class: "team__people" }, PEOPLE.map((p) => el("li", {},
+        el("span", { class: "team__name" }, p.name), el("span", { class: "team__role" }, p.role),
+        ext(`https://orcid.org/${p.orcid}`, "ORCID", { class: "team__link mono" })))),
+      el("p", { class: "team__aff" }, "Environmental Applied Physics Lab at CIRIAF, University of Perugia, Italy · within the ",
+        ext(LINKS.music, "MuSIC"), " Marie Skłodowska-Curie doctoral network · ethics approval: University of Perugia Ethical Board, Protocol 11/2024."))));
 }
 
-const initials = (name) => { const w = name.split(" "); return `${w[0][0]}${w.at(-1)[0]}`; };
 
