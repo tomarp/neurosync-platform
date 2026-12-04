@@ -2,7 +2,7 @@
 
 import { el, mount, download } from "./ui/dom.js";
 import { SessionRunner } from "./ui/runner.js";
-import { validateProtocol, scaleDurations, timedDurationSeconds } from "./core/protocol.js";
+import { validateProtocol, scaleDurations } from "./core/protocol.js";
 import { validateSurvey } from "./core/survey.js";
 import { timeClusterFor } from "./core/time-cluster.js";
 import { createRecord, logEvent } from "./core/record.js";
@@ -183,16 +183,15 @@ async function renderHome() {
   const form = setupForm(protocol, surveys);
   const resume = (id) => resumeSession(id, protocol, surveys);
   const sessions = store.list();
-  const minutes = Math.round(timedDurationSeconds(protocol) / 60);
   // Three stacked panels: a new recording, the recorded sessions, and the protocol details.
   const page = el("main", { class: "site site--platform" },
-    consolePanel(APP.version, form, { protocol, minutes, sessions }),
+    consolePanel(APP.version, form, { protocol, sessions }),
     recordingsPanel(sessions, resume, protocol.stages.length),
     el("section", { class: "sheet section section--band", id: "details" }, el("div", { class: "wrap" },
       el("div", { class: "s-head" },
         el("p", { class: "eyebrow mono" }, "Details"),
         el("h2", { class: "h2" }, "Protocol and operating notes")),
-      el("div", { class: "home-grid" }, sessionAhead(protocol, minutes), goodToKnow()))));
+      el("div", { class: "home-grid" }, sessionAhead(protocol), goodToKnow()))));
   mount(app, topbar(), page, platformFooter());
   stackSections(page);
 }
