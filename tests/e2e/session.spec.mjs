@@ -17,11 +17,11 @@ test("a full study session is recorded and exportable", async ({ page }) => {
   // Setup rejects an invalid participant id.
   await page.getByLabel("Participant ID").fill("X1");
   await page.getByLabel("Lighting condition").selectOption("red");
-  await page.getByRole("button", { name: "Start session" }).click();
+  await page.getByRole("button", { name: "Record session" }).click();
   await expect(page.locator(".form-error")).toContainText("participant ID");
 
   await page.getByLabel("Participant ID").fill("P99");
-  await page.getByRole("button", { name: "Start session" }).click();
+  await page.getByRole("button", { name: "Record session" }).click();
 
   await page.getByRole("button", { name: "Continue" }).click();                    // welcome
   await expect(page.getByRole("heading", { name: "Entry survey" })).toBeVisible();
@@ -82,7 +82,7 @@ test("an unfinished session can be resumed after a reload", async ({ page }) => 
   await page.goto("/?speed=0.01");
   await page.getByLabel("Participant ID").fill("P98");
   await page.getByLabel("Lighting condition").selectOption("blue");
-  await page.getByRole("button", { name: "Start session" }).click();
+  await page.getByRole("button", { name: "Record session" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByRole("heading", { name: "Entry survey" })).toBeVisible();
   await page.goto("/?speed=0.01");
@@ -138,7 +138,7 @@ test("output cards carry a citation that copies to the clipboard", async ({ page
 test("a demo can be left at any time", async ({ page }) => {
   await page.goto("/#/platform");
   await page.getByRole("button", { name: "Quick demo" }).click();
-  await expect(page.locator(".demo-bar")).toBeVisible();
+  await expect(page.locator(".demo-exit")).toBeVisible();
   await expect(page.locator(".run-controls .fs-corner")).toBeVisible();
   await expect(page.locator(".run-controls button")).toHaveText(["Exit demo", /full screen/i]);
   await page.getByRole("button", { name: "Continue" }).click();

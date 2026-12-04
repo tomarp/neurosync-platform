@@ -464,6 +464,27 @@ body[data-light="blue"] .hero__glow { background: radial-gradient(55% 45% at 50%
 .console__in { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center; }
 .console__in .panel { margin: 0; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45); }
 .ic--down { width: 15px; height: 15px; }
+.board { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-top: 1.6rem; }
+.stat-card { display: grid; align-content: start; gap: 0.3rem; padding: 0.85rem 0.95rem; border-radius: 14px; border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.025); min-width: 0; }
+.stat-card--wide { grid-column: 1 / -1; }
+.stat-card__lbl { font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--fog-3); }
+.stat-card__big { font-size: 1.55rem; font-weight: 300; color: var(--fog); letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
+.stat-card__sub { font-size: 0.82rem; color: var(--fog-3); }
+.stat-card__title { font-size: 0.92rem; color: var(--fog); }
+.stat-card__action { justify-self: start; font: inherit; font-size: 0.82rem; font-weight: 500; padding: 0.25rem 0.7rem; border-radius: 999px; cursor: pointer;
+  color: #2a1700; background: #ffb86b; border: 0; }
+.strip { display: flex; gap: 2px; height: 8px; margin: 0.25rem 0 0.1rem; }
+.strip__seg { flex-basis: 0; border-radius: 2px; background: var(--fog-3); opacity: 0.6; }
+.strip__seg--timer { background: var(--signal); opacity: 0.75; }
+.strip__seg--trials { background: var(--signal-2); opacity: 0.85; }
+.strip__seg--survey { background: #ffb86b; opacity: 0.75; }
+.keys { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; font-size: 0.84rem; color: var(--fog-2); }
+.keys kbd { margin-right: 0.15rem; }
+.console__details { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 1.1rem; padding: 0; border: 0; background: none; font: inherit;
+  font-size: 0.88rem; color: var(--fog-2); cursor: pointer; }
+.console__details:hover { color: var(--fog); }
+@media (max-width: 520px) { .board { grid-template-columns: 1fr; } }
 .btn:hover .ic--down { transform: translateY(2px); }
 .console { padding: 6rem 0 2.5rem; }
 .console form.setup { grid-template-columns: 1fr 1fr; gap: 0.8rem 0.9rem; }

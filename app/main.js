@@ -103,9 +103,8 @@ function setupForm(protocol, surveys) {
     error,
     el("div", { class: "actions" },
       el("button", { class: "button button--primary button--live", type: "submit", name: "mode", value: "study" },
-        el("span", { class: "live-dot", "aria-hidden": "true" }), "Start session"),
-      // Quick demo is started from the console; this hidden submitter carries the mode.
-      el("button", { class: "button", type: "submit", name: "mode", value: "demo", formnovalidate: true, hidden: true, tabindex: -1 }, "Quick demo")));
+        el("span", { class: "live-dot", "aria-hidden": "true" }), "Record session"),
+      el("button", { class: "button", type: "submit", name: "mode", value: "demo", formnovalidate: true }, "Quick demo")));
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -158,13 +157,12 @@ async function renderHome() {
     return;
   }
   const form = setupForm(protocol, surveys);
-  const runDemo = () => { const f = form.querySelector("form"); f.requestSubmit(f.querySelector('button[value="demo"]')); };
   const resume = (id) => resumeSession(id, protocol, surveys);
-  const unfinished = store.list().filter((s) => s.status === "running");
+  const sessions = store.list();
   const minutes = Math.round(timedDurationSeconds(protocol) / 60);
   // Two stacked panels: the session console, then everything else about running sessions.
   const page = el("main", { class: "site site--platform" },
-    consolePanel(APP.version, form, { onDemo: runDemo, unfinished, onResume: resume }),
+    consolePanel(APP.version, form, { protocol, minutes, sessions, onResume: resume }),
     el("section", { class: "sheet section section--band", id: "details" }, el("div", { class: "wrap" },
       el("div", { class: "s-head" },
         el("p", { class: "eyebrow mono" }, "Details"),
