@@ -227,10 +227,11 @@ body[data-light="blue"] .hero__glow { background: radial-gradient(55% 45% at 50%
 .aligned__band--task1 { background: linear-gradient(180deg, rgba(124, 240, 255, 0.07), rgba(124, 240, 255, 0.02)); }
 .aligned__band--task2 { background: linear-gradient(180deg, rgba(160, 255, 140, 0.07), rgba(160, 255, 140, 0.02)); }
 .aligned__band--survey { background: repeating-linear-gradient(135deg, rgba(255, 184, 107, 0.06) 0 6px, transparent 6px 12px); }
+.aligned__anchors { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
 .aligned__anchors i { position: absolute; top: -6px; bottom: 0; width: 0; border-left: 1px dashed transparent; }
 .aligned__anchors i.is-anchor { border-left-color: rgba(255, 184, 107, 0.55); }
 .aligned__anchors i.is-anchor::before { content: ""; position: absolute; top: -3px; left: -4px; width: 7px; height: 7px; transform: rotate(45deg); background: #ffb86b; }
-.aligned__lane { position: relative; border-top: 1px solid var(--line); padding: 5px 0; }
+.aligned__lane { position: relative; min-height: 0; border-top: 1px solid var(--line); padding: 5px 0; }
 .aligned__svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .aligned__line { fill: none; stroke-width: 1.2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
 .aligned__line--eeg { stroke: var(--signal); }
