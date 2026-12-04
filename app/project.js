@@ -2,6 +2,7 @@
 
 import { el } from "./ui/dom.js";
 import { arrow, copyButton, ext, liveMark, productMock, scrollToId, svg } from "./ui/site.js";
+import { alignedTimeline, streamViz } from "./viz.js";
 import { LIGHTING, LINKS, OUTPUTS, PEOPLE, PHASES, PRINCIPLES, PROJECT_FULL, STATS, STREAMS, STUDIES } from "./info.js";
 
 /** Sections of the project page, in order; the section tracker follows this list. */
@@ -14,26 +15,6 @@ const head = (kicker, title, lead) => el("div", { class: "s-head rv" },
   el("p", { class: "eyebrow mono" }, kicker), el("h2", { class: "h2" }, title), lead ? el("p", { class: "s-lead" }, lead) : null);
 
 const fmt = (s) => (s === null ? "self-paced" : s >= 60 ? `${s / 60} min` : `${s} s`);
-
-/** Seeded pseudo-random numbers, so the illustrative signals look the same on every visit. */
-function rng(seed) { let x = seed; return () => ((x = (x * 16807) % 2147483647) / 2147483647); }
-
-/** Illustrative (synthetic) signal for a data-stream card. Not participant data. */
-function signal(kind) {
-  const W = 300, H = 72, r = rng(kind.length * 977 + 13);
-  let pts = [];
-  if (kind === "eeg") pts = Array.from({ length: 150 }, (_, i) => [i * 2, 36 + 13 * Math.sin(i * 0.62) * (0.6 + 0.4 * Math.sin(i * 0.05)) + (r() - 0.5) * 12]);
-  if (kind === "eda") { let y = 54; pts = Array.from({ length: 150 }, (_, i) => { y += -0.08 + (i % 47 === 12 ? -14 : 0) + (r() - 0.5) * 0.6; y += (54 - y) * 0.015; return [i * 2, y]; }); }
-  if (kind === "video") pts = Array.from({ length: 60 }, (_, i) => [i * 5, 40 + 18 * Math.sin(i * 0.35) * Math.cos(i * 0.11) + (r() - 0.5) * 8]);
-  if (kind === "survey") {
-    const bars = [4, 6, 5, 7, 3, 6, 5, 4, 6, 7, 5, 3, 4, 6];
-    return svg("svg", { viewBox: `0 0 ${W} ${H}`, class: "sig", "aria-hidden": "true" }, bars.map((b, i) =>
-      svg("rect", { x: i * 21 + 4, y: H - b * 8 - 4, width: 13, height: b * 8, rx: 3, fill: "currentColor", opacity: 0.35 + b / 14 })));
-  }
-  const d = pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join(" ");
-  return svg("svg", { viewBox: `0 0 ${W} ${H}`, class: "sig", "aria-hidden": "true", preserveAspectRatio: "none" },
-    svg("path", { d, fill: "none", stroke: "currentColor", "stroke-width": 1.6, "stroke-linejoin": "round", "vector-effect": "non-scaling-stroke" }));
-}
 
 /** Interactive session timeline with a lighting switch. */
 function sessionExplorer() {
@@ -161,10 +142,12 @@ export function projectPage() {
       sessionExplorer())),
 
     el("section", { class: "section sheet", id: "data" }, el("div", { class: "wrap" },
-      head("Data", "Four streams, one timeline"),
-      el("div", { class: "grid grid--4" }, STREAMS.map((s) => el("article", { class: `card card--sig sig--${s.id} rv` },
-        signal(s.id), el("p", { class: "eyebrow mono" }, s.device), el("h3", { class: "h3" }, s.name), el("p", {}, s.detail)))),
-      el("p", { class: "fine mono rv" }, "Signals above are illustrative, not participant data."))),
+      head("Data", "Four streams, one timeline",
+        "Every stream is cut into the same protocol phases, so brain, body, behaviour and answers can be compared phase by phase."),
+      alignedTimeline(),
+      el("div", { class: "grid grid--4 streams" }, STREAMS.map((s) => el("article", { class: `card card--sig sig--${s.id} rv` },
+        streamViz(s.id), el("p", { class: "eyebrow mono" }, s.device), el("h3", { class: "h3" }, s.name), el("p", {}, s.detail)))),
+      el("p", { class: "fine mono rv" }, "All signals on this page are illustrative drawings, not participant data."))),
 
     el("section", { class: "section section--band sheet", id: "platform" }, el("div", { class: "wrap split" },
       el("div", { class: "rv" },

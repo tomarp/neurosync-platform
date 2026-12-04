@@ -13,9 +13,11 @@
   tracker shows where the reader is (a rail in the left margin with a marker that glides from
   section to section, a floating section menu on phones), and `#/project/<section>`
   links open the page at a section. The header holds only the Project | Platform toggle.
-  The platform page opens with a welcome and an overview of the session ahead (stages and
-  durations read from the protocol), then the setup form, practical notes and saved
-  sessions. Geist and Geist Mono typefaces are self-hosted (SIL OFL 1.1, `fonts/`).
+  The platform page has two stacked panels: the session console (welcome, setup form,
+  full-screen button, resume prompt for unfinished sessions), then the session ahead (stages
+  and durations read from the protocol), practical notes and saved sessions. Running
+  sessions have a full-screen button in the corner. The data section shows the four streams
+  on one session timeline and redrawn, animated stream visuals (illustrative only). Geist and Geist Mono typefaces are self-hosted (SIL OFL 1.1, `fonts/`).
 - Demo sessions show a bar with an Exit demo button; leaving discards the demo record.
 - neurosync.ptomar.com opens on a NEUROSYNC project page; a header toggle switches between
   Project and Platform, and the platform is at `#/platform`. Addresses with platform
