@@ -5,12 +5,15 @@
 - Full name: NEUROSYNC experiment platform: multisensory experiments in the browser.
   NEUROSYNC stands for Neurophysiological Synchronization in Multisensory Environments.
 - Offline cache renewed so returning browsers load the renamed pages.
-- Website redesign: project page with an interactive session timeline (red/blue lighting
-  switch), data streams, research outputs, method, people and citations; platform page with
-  features, how it works, the session console and a developer section. Geist and Geist Mono
-  typefaces are self-hosted (SIL OFL 1.1, `fonts/`).
-- neurosync.ptomar.com opens on a NEUROSYNC project page (study design, measurements,
-  research outputs, studies, people, citations); a header toggle switches between
+- Website redesign: project page with quick access to the protocol, dataset, publications
+  and code; research outputs with a citation and copy button on each card; publications;
+  an interactive session timeline (red/blue lighting switch); data streams; method; team,
+  affiliation and contact. A section tracker shows where the reader is (a rail in the left
+  margin on wide screens, a floating section menu on phones), and `#/project/<section>`
+  links open the page at a section. The header holds only the Project | Platform toggle.
+  The platform page is reduced to the session console: setup, protocol summary and saved
+  sessions. Geist and Geist Mono typefaces are self-hosted (SIL OFL 1.1, `fonts/`).
+- neurosync.ptomar.com opens on a NEUROSYNC project page; a header toggle switches between
   Project and Platform, and the platform is at `#/platform`. Addresses with platform
   parameters (`?protocol=`, `?speed=`) still open the platform.
 - Footer with affiliation, contact, partner logos (University of Perugia, MuSIC, MSCA,

@@ -8,14 +8,13 @@ import { timeClusterFor } from "./core/time-cluster.js";
 import { createRecord, logEvent } from "./core/record.js";
 import { buildExports } from "./core/export.js";
 import { createStore, makeSessionId } from "./core/store.js";
-import { siteNav, siteFooter, revealOnScroll, arrow, scrollToId } from "./ui/site.js";
+import { siteNav, siteFooter, revealOnScroll, sectionTracker } from "./ui/site.js";
 import { projectPage, PROJECT_SECTIONS } from "./project.js";
-import { platformIntro, platformOutro, PLATFORM_SECTIONS } from "./platform-page.js";
-import { LINKS as INFO_LINKS, PROJECT_FULL } from "./info.js";
+import { platformHead, protocolPanel } from "./platform-page.js";
+import { PROJECT_FULL } from "./info.js";
 
 export const APP = { name: "NEUROSYNC experiment platform", version: "2.0.0" };
 const DEFAULT_PROTOCOL = "protocols/neurosync-2025.json";
-const LINKS = { ...INFO_LINKS, analysis: INFO_LINKS.project };
 
 const clock = { now: () => Date.now(), monotonic: () => performance.now() };
 const params = new URLSearchParams(location.search);
@@ -56,26 +55,9 @@ function environment() {
 
 // --- views -------------------------------------------------------------------------------------
 
-const topbar = () => siteNav("platform", PLATFORM_SECTIONS,
-  el("button", { type: "button", class: "btn btn--solid btn--sm nav__cta", onclick: () => scrollToId("console") }, "Run a session", arrow()));
+const topbar = () => siteNav("platform");
 const shell = (...children) => el("main", { class: "site site--platform" }, el("div", { class: "wrap wrap--top" }, children));
-
-function aboutPanel(protocol) {
-  const minutes = Math.round(timedDurationSeconds(protocol) / 60);
-  return el("section", { class: "panel" },
-    el("h2", {}, "About"),
-    el("p", {}, "The NEUROSYNC experiment platform runs a multimodal experiment session in the browser. It presents each stage of the protocol, ",
-      "plays the auditory stimuli, collects survey and task responses, and records a timestamped log of every stage, trial and operator action. ",
-      "Physiological, EEG and video recordings are made with their own devices; the event log supports aligning them."),
-    el("p", {}, `Protocol: ${protocol.title} (${protocol.stages.length} stages, about ${minutes} minutes of timed stages plus self-paced surveys).`),
-    el("p", {}, "Data stay in this browser until you export them. Nothing is sent to a server."),
-    el("ul", { class: "link-list" },
-      el("li", {}, el("a", { href: LINKS.protocol }, "Study protocol (protocols.io)")),
-      el("li", {}, el("a", { href: LINKS.dataset }, "Study dataset (Zenodo)")),
-      el("li", {}, el("a", { href: LINKS.software }, "Software archive (Zenodo)")),
-      el("li", {}, el("a", { href: LINKS.source }, "Source code (GitHub)")),
-      el("li", {}, el("a", { href: LINKS.analysis }, "Analysis code (GitHub)"))));
-}
+const platformFooter = () => siteFooter(APP.version, { compact: true });
 
 function sessionsPanel(onResume) {
   const sessions = store.list();
@@ -173,18 +155,10 @@ async function renderHome() {
       el("ul", {}, errors.map((e) => el("li", {}, e)))));
     return;
   }
-  const runDemo = () => document.querySelector('form.setup button[value="demo"]')?.click();
-  mount(app, topbar(), el("main", { class: "site site--platform" },
-    platformIntro(APP.version, runDemo),
-    el("section", { class: "section", id: "console" }, el("div", { class: "wrap" },
-      el("div", { class: "s-head" },
-        el("p", { class: "eyebrow mono" }, "Session console"),
-        el("h2", { class: "h2" }, "Run a NEUROSYNC session"),
-        el("p", { class: "s-lead" }, "Set up the participant and condition, then start. Use the demo to see every stage at ten times speed.")),
-      el("div", { class: "home-grid" }, setupForm(protocol, surveys), aboutPanel(protocol)),
-      sessionsPanel((id) => resumeSession(id, protocol, surveys)))),
-    platformOutro()), siteFooter(APP.version));
-  revealOnScroll(app);
+  mount(app, topbar(), shell(
+    platformHead(APP.version),
+    el("div", { class: "home-grid" }, setupForm(protocol, surveys), protocolPanel(protocol, Math.round(timedDurationSeconds(protocol) / 60))),
+    sessionsPanel((id) => resumeSession(id, protocol, surveys))), platformFooter());
 }
 
 function startSession({ protocol, surveys, mode, setup, checklist }) {
@@ -264,7 +238,7 @@ function renderDone(record) {
         el("button", { class: "button button--small", type: "button", dataset: { file: name }, onclick: () => download(name, files[name], name.endsWith(".json") ? "application/json" : "text/csv") }, name)))),
       el("div", { class: "actions" },
         el("button", { class: "button button--primary", type: "button", onclick: () => exportAll(record) }, "Export all files"),
-        el("button", { class: "button", type: "button", onclick: () => renderHome() }, "Back to start"))), siteFooter(APP.version)));
+        el("button", { class: "button", type: "button", onclick: () => renderHome() }, "Back to start"))), platformFooter()));
 }
 
 // --- global listeners --------------------------------------------------------------------------
@@ -295,12 +269,14 @@ function renderProject() {
   runner = null;
   document.body.classList.remove("is-running");
   document.title = `NEUROSYNC · ${PROJECT_FULL}`;
-  mount(app, siteNav("project", PROJECT_SECTIONS, el("a", { class: "btn btn--solid btn--sm nav__cta", href: "#/platform" }, "Launch platform", arrow())),
-    projectPage(), siteFooter(APP.version));
+  mount(app, siteNav("project"), projectPage(), sectionTracker(PROJECT_SECTIONS), siteFooter(APP.version));
   revealOnScroll(app);
 }
 
-/** "#/platform" opens the platform; any other address shows the project page. Platform parameters open the platform. */
+/**
+ * "#/platform" opens the platform; any other address shows the project page, and "#/project/<section>" opens it at that
+ * section. Platform parameters (?protocol=, ?speed=) without a page open the platform.
+ */
 function currentPage() {
   if (/^#\/?platform/.test(location.hash)) return "platform";
   if (!location.hash && (params.has("protocol") || params.has("speed"))) return "platform";
@@ -309,8 +285,11 @@ function currentPage() {
 
 function render() {
   if (runner && runner.record.session.status === "running") return;   // never leave a running session
-  if (currentPage() === "platform") renderHome(); else renderProject();
-  window.scrollTo(0, 0);
+  if (currentPage() === "platform") { renderHome(); window.scrollTo(0, 0); return; }
+  renderProject();
+  const section = location.hash.match(/^#\/?project\/([\w-]+)/)?.[1];
+  if (section && document.getElementById(section)) document.getElementById(section).scrollIntoView({ block: "start" });
+  else window.scrollTo(0, 0);
 }
 
 window.addEventListener("hashchange", render);
