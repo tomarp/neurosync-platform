@@ -154,6 +154,7 @@ body[data-light="blue"] .hero__glow { background: radial-gradient(55% 45% at 50%
 .sheet { position: sticky; top: 0; z-index: 1; background-color: #060a11; border-top: 1px solid var(--line-2); border-radius: 28px 28px 0 0;
   box-shadow: 0 -28px 60px rgba(0, 0, 0, 0.55); overflow: clip; transform-origin: 50% 0; transform: scale(calc(1 - var(--cover, 0) * 0.05)); }
 .sheet::after { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; background: #020407; pointer-events: none; opacity: calc(var(--cover, 0) * 0.7); }
+.sheet--flow { position: relative; }
 .sheet--first { border-top: 0; border-radius: 0; box-shadow: none; background-color: var(--bg); }
 .grid { display: grid; gap: 1rem; }
 .grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -459,13 +460,21 @@ body[data-light="blue"] .hero__glow { background: radial-gradient(55% 45% at 50%
 .pill__menu button.is-on .pill__dot { background: var(--signal); opacity: 1; box-shadow: 0 0 10px rgba(124, 240, 255, 0.8); }
 
 /* Platform page: two stacked panels */
-.console { min-height: 100svh; display: grid; align-content: center; padding: 6.5rem 0 3.5rem; }
+.console { min-height: 100svh; display: grid; align-content: center; }
 .console__in { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center; }
 .console__in .panel { margin: 0; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45); }
 .console__facts { margin: 1.6rem 0 0; font-size: 0.7rem; letter-spacing: 0.06em; color: var(--fog-3); }
 .ic--down { width: 15px; height: 15px; }
 .btn:hover .ic--down { transform: translateY(2px); }
+.console { padding: 6rem 0 2.5rem; }
+.console form.setup { grid-template-columns: 1fr 1fr; gap: 0.8rem 0.9rem; }
+.console form.setup .checklist, .console form.setup .form-error, .console form.setup .actions { grid-column: 1 / -1; }
+.console form.setup .checklist { grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+.console form.setup .checklist .option { padding: 0.45rem 0.6rem; font-size: 0.9rem; }
+.console form.setup .actions { margin-top: 0; }
+.console .form-error:empty { display: none; }
 @media (max-width: 860px) { .console__in { grid-template-columns: 1fr; } .console { padding-top: 6rem; } }
+@media (max-width: 520px) { .console form.setup, .console form.setup .checklist { grid-template-columns: 1fr; } }
 .resume { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; margin-top: 1.2rem; padding: 0.75rem 0.9rem; border-radius: 12px;
   border: 1px solid rgba(255, 184, 107, 0.45); background: rgba(255, 184, 107, 0.07); color: var(--fog); font-size: 0.9rem; }
 .fs-btn .ic--fs { width: 15px; height: 15px; }

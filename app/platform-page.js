@@ -35,7 +35,7 @@ export function fullscreenButton(extraClass = "btn btn--line") {
 
 /** First panel: the session console. A short introduction beside the setup form, and a way back into unfinished sessions. */
 export function consolePanel(version, form, { onDemo, unfinished, onResume }) {
-  return el("section", { class: "sheet sheet--first console", id: "console" },
+  return el("section", { class: "sheet sheet--first console", id: "console", dataset: { stack: "fit" } },
     el("div", { class: "welcome__glow", "aria-hidden": "true" }),
     el("div", { class: "wrap console__in" },
       el("div", { class: "welcome__text" },
