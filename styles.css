@@ -215,7 +215,7 @@ body[data-light="blue"] .hero__glow { background: radial-gradient(55% 45% at 50%
 .aligned__scroll { overflow-x: auto; }
 .aligned__grid { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); grid-template-rows: auto repeat(4, 54px); column-gap: 1rem; min-width: 680px; }
 .aligned__phases { grid-column: 2; display: flex; gap: 0; margin-bottom: 0.5rem; }
-.aligned__ph { min-width: 0; padding: 0 0.35rem; font-size: 0.72rem; color: var(--fog-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-left: 1px solid var(--line); }
+.aligned__ph { flex-basis: 0; min-width: 0; padding: 0 0.35rem; font-size: 0.72rem; color: var(--fog-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-left: 1px solid var(--line); }
 .aligned__ph b { font-weight: 500; }
 .aligned__ph--task1 { color: var(--signal); } .aligned__ph--task2 { color: var(--signal-2); }
 .aligned__name { grid-column: 1; display: grid; align-content: center; gap: 0.1rem; border-top: 1px solid var(--line); }
@@ -223,7 +223,7 @@ body[data-light="blue"] .hero__glow { background: radial-gradient(55% 45% at 50%
 .aligned__name span { font-size: 0.66rem; color: var(--fog-3); }
 .aligned__plot { grid-column: 2; position: relative; display: grid; grid-template-rows: repeat(4, 54px); }
 .aligned__bands { position: absolute; inset: 0; display: flex; }
-.aligned__band { border-left: 1px solid var(--line); }
+.aligned__band { flex-basis: 0; border-left: 1px solid var(--line); }
 .aligned__band--task1 { background: linear-gradient(180deg, rgba(124, 240, 255, 0.07), rgba(124, 240, 255, 0.02)); }
 .aligned__band--task2 { background: linear-gradient(180deg, rgba(160, 255, 140, 0.07), rgba(160, 255, 140, 0.02)); }
 .aligned__band--survey { background: repeating-linear-gradient(135deg, rgba(255, 184, 107, 0.06) 0 6px, transparent 6px 12px); }
@@ -248,6 +248,7 @@ body[data-light="blue"] .hero__glow { background: radial-gradient(55% 45% at 50%
   .aligned__name b { font-size: 0.74rem; line-height: 1.2; }
   .aligned__name span { display: none; }
   .aligned__ph { font-size: 0.62rem; padding: 0 0.2rem; }
+  .aligned__ph:not(.aligned__ph--task1):not(.aligned__ph--task2) { text-overflow: clip; }
   .aligned__ph:not(.aligned__ph--task1):not(.aligned__ph--task2) b { visibility: hidden; }
 }
 
