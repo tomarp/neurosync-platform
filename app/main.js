@@ -10,7 +10,7 @@ import { buildExports } from "./core/export.js";
 import { createStore, makeSessionId } from "./core/store.js";
 import { siteNav, siteFooter, revealOnScroll, sectionTracker, stackSections, scrollToId } from "./ui/site.js";
 import { projectPage, PROJECT_SECTIONS } from "./project.js";
-import { platformWelcome, goodToKnow } from "./platform-page.js";
+import { consolePanel, sessionAhead, goodToKnow, fullscreenButton } from "./platform-page.js";
 import { PROJECT_FULL } from "./info.js";
 
 export const APP = { name: "NEUROSYNC experiment platform", version: "2.0.0" };
@@ -155,15 +155,21 @@ async function renderHome() {
       el("ul", {}, errors.map((e) => el("li", {}, e)))));
     return;
   }
-  const toSetup = () => {
-    document.getElementById("setup")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
-    document.querySelector('form.setup input[name="participantId"]')?.focus({ preventScroll: true });
-  };
   const runDemo = () => document.querySelector('form.setup button[value="demo"]')?.click();
-  mount(app, topbar(), shell(
-    platformWelcome(APP.version, protocol, Math.round(timedDurationSeconds(protocol) / 60), { onStart: toSetup, onDemo: runDemo }),
-    el("div", { class: "home-grid", id: "setup" }, setupForm(protocol, surveys), goodToKnow()),
-    sessionsPanel((id) => resumeSession(id, protocol, surveys))), platformFooter());
+  const resume = (id) => resumeSession(id, protocol, surveys);
+  const unfinished = store.list().filter((s) => s.status === "running");
+  const minutes = Math.round(timedDurationSeconds(protocol) / 60);
+  // Two stacked panels: the session console, then everything else about running sessions.
+  const page = el("main", { class: "site site--platform" },
+    consolePanel(APP.version, setupForm(protocol, surveys), { onDemo: runDemo, unfinished, onResume: resume }),
+    el("section", { class: "sheet section section--band", id: "about-sessions" }, el("div", { class: "wrap" },
+      el("div", { class: "s-head" },
+        el("p", { class: "eyebrow mono" }, "Before you start"),
+        el("h2", { class: "h2" }, "What the participant will go through")),
+      el("div", { class: "home-grid" }, sessionAhead(protocol, minutes), goodToKnow()),
+      sessionsPanel(resume))));
+  mount(app, topbar(), page, platformFooter());
+  stackSections(page);
 }
 
 function startSession({ protocol, surveys, mode, setup, checklist }) {
@@ -191,7 +197,7 @@ function resumeSession(sessionId, protocol, surveys) {
 function run(record, protocol, surveys, fromIndex, resumed) {
   document.body.classList.add("is-running");
   const stageRoot = el("main", { class: "run" });
-  mount(app, stageRoot, operatorPanel(), record.session.mode === "demo" ? demoBar() : null);
+  mount(app, stageRoot, operatorPanel(), fullscreenButton("fs-corner"), record.session.mode === "demo" ? demoBar() : null);
   runner = new SessionRunner({
     root: stageRoot, record, protocol, surveys, clock,
     save: (r) => store.save(r),

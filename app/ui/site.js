@@ -123,7 +123,7 @@ export function siteNav(page) {
   }, label);
   return el("header", { class: "nav" },
     el("span", { class: "nav__brand" },
-      el("img", { src: "visuals/logo/neurosync-mark.svg", alt: "", width: 28, height: 28 }),
+      el("img", { src: "visuals/logo/neurosync-mark.svg", alt: "", width: 38, height: 38 }),
       el("span", { class: "nav__word" }, "NEURO", el("b", {}, "SYNC"))),
     el("nav", { class: "page-toggle", "aria-label": "Site pages" }, tab("project", "Project"), tab("platform", "Platform")));
 }

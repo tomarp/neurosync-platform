@@ -117,6 +117,9 @@ test("the project page is the landing page and the header toggles between projec
   await expect(page).toHaveURL(/#\/platform$/);
   await expect(page.getByRole("heading", { name: "Ready to run a session?" })).toBeVisible();
   await expect(page.locator(".page-toggle__item.is-active")).toHaveText("Platform");
+  // Platform: the session console and the information about sessions are two stacked panels.
+  await expect(page.locator("main > .sheet")).toHaveCount(2);
+  await expect(page.locator("#console").getByRole("button", { name: "Full screen" })).toBeVisible();
   await page.locator(".page-toggle").getByRole("link", { name: "Project" }).click();
   await expect(page.locator(".page-toggle__item.is-active")).toHaveText("Project");
 });
@@ -135,6 +138,7 @@ test("a demo can be left at any time", async ({ page }) => {
   await page.goto("/#/platform");
   await page.getByRole("button", { name: "Try the demo first" }).click();
   await expect(page.locator(".demo-bar")).toBeVisible();
+  await expect(page.locator(".fs-corner")).toBeVisible();
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByRole("heading", { name: "Entry survey" })).toBeVisible();
   await page.getByRole("button", { name: "Exit demo" }).click();
