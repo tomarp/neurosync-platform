@@ -151,6 +151,8 @@ test("the section tracker follows the reader", async ({ page }) => {
   await expect(page.locator(".tracker__item").first()).toHaveText("Overview");   // names only, no numbering
   // Sections stack: a section that has been read stays in place while the next one slides over it.
   await expect(page.locator("main > .sheet")).toHaveCount(9);
+  await expect(page.locator("#data .aligned__lane")).toHaveCount(4);
+  await expect(page.locator("#data .viz")).toHaveCount(4);
   await page.locator(".tracker").getByRole("button", { name: /Session/ }).click();
   await expect(page.locator('.tracker__item[aria-current="location"]')).toContainText("Session");
   // Deep link from the footer opens the team section.
@@ -187,6 +189,15 @@ test("page screenshots for review", async ({ page }) => {
   await page.locator(".pill__btn").click();
   await page.waitForTimeout(500);
   await page.screenshot({ path: "screenshots/tracker-mobile.png" });
+  // The data section: streams on one timeline and the stream cards.
+  for (const [name, width, height] of [["data-desktop", 1440, 1100], ["data-mobile", 390, 1400]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await page.locator(".site-footer").waitFor();
+    await page.evaluate(() => scrollTo(0, document.getElementById("data").getBoundingClientRect().top + scrollY));
+    await page.waitForTimeout(600);
+    await page.screenshot({ path: `screenshots/${name}.png` });
+  }
   // Stacked sections, half-way through a transition.
   for (const [name, width, height] of [["stack-desktop", 1440, 900], ["stack-mobile", 390, 844]]) {
     await page.setViewportSize({ width, height });

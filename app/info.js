@@ -109,7 +109,7 @@ export const LIGHTING = {
 
 export const STREAMS = [
   { id: "eeg", name: "EEG", device: "Muse S headband", detail: "4 channels (TP9, AF7, AF8, TP10) at 256 Hz; spectral band power per protocol phase." },
-  { id: "eda", name: "Electrodermal activity", device: "Empatica EmbracePlus", detail: "4 Hz skin conductance, with blood volume pulse and acceleration at 64 Hz and skin temperature at 1 Hz." },
+  { id: "eda", name: "Wrist physiology", device: "Empatica EmbracePlus", detail: "Electrodermal activity at 4 Hz, blood volume pulse and acceleration at 64 Hz, skin temperature at 1 Hz." },
   { id: "video", name: "Video", device: "Room camera", detail: "Face, gesture and posture features per phase. Raw video is not shared, to protect privacy." },
   { id: "survey", name: "Questionnaires", device: "Experiment platform", detail: "Entry survey and a 21-item post-task survey after each block, on the same timeline." },
 ];
