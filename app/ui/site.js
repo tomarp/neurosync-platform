@@ -19,9 +19,59 @@ export const ext = (href, text, attrs = {}) => el("a", { href, target: "_blank",
 export const arrow = () => svg("svg", { viewBox: "0 0 16 16", "aria-hidden": "true", class: "ic" },
   svg("path", { d: "M3 8h10M9 4l4 4-4 4", fill: "none", stroke: "currentColor", "stroke-width": "1.6", "stroke-linecap": "round", "stroke-linejoin": "round" }));
 
-/** Scroll smoothly to an element id on the current page (hash routing is used for pages). */
-export function scrollToId(id) {
-  document.getElementById(id)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+// Where each stacked section starts in the page when nothing is stuck (see stackSections).
+const natural = new WeakMap();
+
+/** Document position of an element's top, ignoring sticky offsets of stacked sections. */
+export function naturalTop(node) {
+  return natural.has(node) ? natural.get(node) : node.getBoundingClientRect().top + scrollY;
+}
+
+/** Scroll to an element id on the current page (hash routing is used for pages). */
+export function scrollToId(id, instant = false) {
+  const node = document.getElementById(id);
+  if (!node) return;
+  const smooth = !instant && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const top = naturalTop(node) - (natural.has(node) ? 0 : 96);
+  window.scrollTo({ top: Math.max(0, top), behavior: smooth ? "smooth" : "auto" });
+}
+
+/**
+ * Stacked sections: each direct child of `container` with class "sheet" stays in place once fully read, and the next
+ * one slides over it; the covered sheet recedes slightly (CSS reads --cover, 0 to 1). Sheets taller than the screen
+ * scroll to their end first: their sticky top is the screen height minus their own height.
+ */
+export function stackSections(container) {
+  const sheets = [...container.children].filter((n) => n.classList.contains("sheet"));
+  let frame = 0;
+  function layout() {
+    let y = container.getBoundingClientRect().top + scrollY;
+    for (const child of container.children) {
+      if (child.classList.contains("sheet")) {
+        natural.set(child, y);
+        child.style.top = `${Math.min(0, innerHeight - child.offsetHeight)}px`;
+      }
+      y += child.offsetHeight;
+    }
+    paint();
+  }
+  function paint() {
+    frame = 0;
+    if (!container.isConnected) { removeEventListener("scroll", schedule); removeEventListener("resize", onResize); observer.disconnect(); return; }
+    sheets.forEach((sheet, i) => {
+      const next = sheets[i + 1];
+      const p = next ? Math.min(1, Math.max(0, (innerHeight - (natural.get(next) - scrollY)) / innerHeight)) : 0;
+      const value = p.toFixed(3);
+      if (sheet.style.getPropertyValue("--cover") !== value) sheet.style.setProperty("--cover", value);
+    });
+  }
+  function schedule() { if (!frame) frame = requestAnimationFrame(paint); }
+  function onResize() { layout(); }
+  const observer = new ResizeObserver(() => layout());
+  sheets.forEach((s) => observer.observe(s));
+  addEventListener("scroll", schedule, { passive: true });
+  addEventListener("resize", onResize);
+  layout();
 }
 
 /** The NEUROSYNC mark, drawn inline so its rings and wave can move. */
@@ -84,31 +134,32 @@ export function projectLink(section, label, attrs = {}) {
 }
 
 /**
- * Section tracker. On wide screens: a rail in the left margin with one marker per section; the marker of the section in
- * view is lit and its connector fills as the section is read. On narrow screens: a floating pill at the bottom with the
- * current section and a ring showing progress through the page; tapping it lists all sections.
+ * Section tracker. On wide screens: a rail in the left margin with a dot per section and a glowing marker that glides
+ * along it as the page is read; the current section's name travels with the marker, and hovering shows every name.
+ * On narrow screens: a floating pill with the current section and a progress ring; tapping it lists all sections.
  * `sections` are [id, label] pairs in page order. Listeners remove themselves when the tracker leaves the page.
  */
 export function sectionTracker(sections) {
-  const items = sections.map(([id, label], i) => {
-    const fill = el("span", { class: "tracker__fill" });
-    const button = el("button", { type: "button", class: "tracker__item", onclick: () => scrollToId(id) },
-      el("span", { class: "tracker__dot" }), el("span", { class: "tracker__n mono" }, String(i + 1).padStart(2, "0")),
-      el("span", { class: "tracker__label" }, label));
-    return { id, label, button, fill, li: el("li", {}, button, i < sections.length - 1 ? el("span", { class: "tracker__line" }, fill) : null) };
-  });
-  const rail = el("nav", { class: "tracker", "aria-label": "Sections on this page" }, el("ol", {}, items.map((it) => it.li)));
+  const items = sections.map(([id, label]) => ({
+    id, label,
+    button: el("button", { type: "button", class: "tracker__item", onclick: () => scrollToId(id) },
+      el("span", { class: "tracker__dot" }), el("span", { class: "tracker__label" }, label)),
+  }));
+  const fill = el("span", { class: "tracker__fill" });
+  const marker = el("span", { class: "tracker__marker", "aria-hidden": "true" });
+  const bubble = el("span", { class: "tracker__bubble", "aria-hidden": "true" });
+  const rail = el("nav", { class: "tracker", "aria-label": "Sections on this page" },
+    el("span", { class: "tracker__track", "aria-hidden": "true" }, fill), marker, bubble,
+    el("ol", {}, items.map((it) => el("li", {}, it.button))));
 
   const ring = svg("circle", { cx: 18, cy: 18, r: 15, pathLength: 100, class: "pill__ring-on" });
-  const pillN = el("span", { class: "pill__n mono" });
   const pillLabel = el("span", { class: "pill__label" });
   const menu = el("ol", { class: "pill__menu", id: "tracker-menu", hidden: true }, items.map((it, i) => el("li", {},
-    el("button", { type: "button", dataset: { i }, onclick: () => { close(); scrollToId(it.id); } },
-      el("span", { class: "mono" }, String(i + 1).padStart(2, "0")), it.label))));
+    el("button", { type: "button", dataset: { i }, onclick: () => { close(); scrollToId(it.id); } }, el("span", { class: "pill__dot" }), it.label))));
   const toggle = el("button", { type: "button", class: "pill__btn", "aria-expanded": "false", "aria-controls": "tracker-menu",
     onclick: () => (menu.hidden ? open() : close()) },
   svg("svg", { viewBox: "0 0 36 36", class: "pill__ring", "aria-hidden": "true" }, svg("circle", { cx: 18, cy: 18, r: 15, class: "pill__ring-bg" }), ring),
-  pillN, pillLabel, svg("svg", { viewBox: "0 0 16 16", class: "pill__chev", "aria-hidden": "true" },
+  pillLabel, svg("svg", { viewBox: "0 0 16 16", class: "pill__chev", "aria-hidden": "true" },
     svg("path", { d: "M4 10l4-4 4 4", fill: "none", stroke: "currentColor", "stroke-width": 1.6, "stroke-linecap": "round", "stroke-linejoin": "round" })));
   const pill = el("div", { class: "pill" }, menu, toggle);
   function open() { menu.hidden = false; toggle.setAttribute("aria-expanded", "true"); pill.classList.add("is-open"); }
@@ -119,26 +170,29 @@ export function sectionTracker(sections) {
   function update() {
     frame = 0;
     if (!root.isConnected) { removeEventListener("scroll", schedule); removeEventListener("resize", schedule); return; }
-    const line = innerHeight * 0.35;
-    const boxes = items.map((it) => document.getElementById(it.id)?.getBoundingClientRect());
+    const line = scrollY + innerHeight * 0.35;
+    const tops = items.map((it) => { const n = document.getElementById(it.id); return n ? naturalTop(n) : Infinity; });
     let active = 0;
-    boxes.forEach((b, i) => { if (b && b.top <= line) active = i; });
-    items.forEach((it, i) => {
-      const b = boxes[i];
-      const p = i < active ? 1 : i > active || !b ? 0 : Math.min(1, Math.max(0, (line - b.top) / Math.max(1, b.height)));
-      it.fill.style.transform = `scaleY(${p})`;
-      it.button.classList.toggle("is-done", i < active);
-    });
+    tops.forEach((t, i) => { if (t <= line) active = i; });
+    const end = active + 1 < tops.length ? tops[active + 1] : document.documentElement.scrollHeight - innerHeight * 0.65;
+    const p = Math.min(1, Math.max(0, (line - tops[active]) / Math.max(1, end - tops[active])));
+    // Marker position: between the current dot and the next, by how far the current section has been read.
+    const dots = items.map((it) => it.button.offsetTop + it.button.offsetHeight / 2);
+    const y = active + 1 < dots.length ? dots[active] + p * (dots[active + 1] - dots[active]) : dots[active];
+    marker.style.transform = `translateY(${y.toFixed(1)}px)`;
+    bubble.style.transform = `translateY(${y.toFixed(1)}px)`;
+    fill.style.transform = `scaleY(${((y - dots[0]) / Math.max(1, dots.at(-1) - dots[0])).toFixed(4)})`;
     if (active !== last) {
       last = active;
       items.forEach((it, i) => {
-        const on = i === active;
-        it.button.classList.toggle("is-on", on);
-        if (on) it.button.setAttribute("aria-current", "location"); else it.button.removeAttribute("aria-current");
+        it.button.classList.toggle("is-on", i === active);
+        it.button.classList.toggle("is-done", i < active);
+        if (i === active) it.button.setAttribute("aria-current", "location"); else it.button.removeAttribute("aria-current");
       });
       menu.querySelectorAll("button").forEach((b) => b.classList.toggle("is-on", Number(b.dataset.i) === active));
-      pillN.textContent = `${String(active + 1).padStart(2, "0")}/${String(items.length).padStart(2, "0")}`;
       pillLabel.textContent = items[active].label;
+      bubble.textContent = items[active].label;
+      bubble.classList.remove("is-new"); void bubble.offsetWidth; bubble.classList.add("is-new");
       root.dataset.active = items[active].id;
     }
     const max = document.documentElement.scrollHeight - innerHeight;

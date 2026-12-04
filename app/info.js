@@ -13,8 +13,7 @@ export const AUTHOR = {
 };
 
 export const PEOPLE = [
-  { name: "Puneet Tomar", role: "Study design, data collection, analysis and software", orcid: "0000-0002-5168-5471",
-    github: "https://github.com/tomarp", linkedin: "https://www.linkedin.com/in/tomarp/" },
+  { name: "Puneet Tomar", role: "Study design, data collection, analysis and software", orcid: "0000-0002-5168-5471" },
   { name: "Anna Laura Pisello", role: "Supervision, project administration and funding acquisition", orcid: "0000-0002-4527-6444" },
 ];
 

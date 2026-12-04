@@ -8,7 +8,7 @@ import { timeClusterFor } from "./core/time-cluster.js";
 import { createRecord, logEvent } from "./core/record.js";
 import { buildExports } from "./core/export.js";
 import { createStore, makeSessionId } from "./core/store.js";
-import { siteNav, siteFooter, revealOnScroll, sectionTracker } from "./ui/site.js";
+import { siteNav, siteFooter, revealOnScroll, sectionTracker, stackSections, scrollToId } from "./ui/site.js";
 import { projectPage, PROJECT_SECTIONS } from "./project.js";
 import { platformWelcome, goodToKnow } from "./platform-page.js";
 import { PROJECT_FULL } from "./info.js";
@@ -295,7 +295,9 @@ function renderProject() {
   runner = null;
   document.body.classList.remove("is-running");
   document.title = `NEUROSYNC · ${PROJECT_FULL}`;
-  mount(app, siteNav("project"), projectPage(), sectionTracker(PROJECT_SECTIONS), siteFooter(APP.version));
+  const page = projectPage();
+  mount(app, siteNav("project"), page, sectionTracker(PROJECT_SECTIONS), siteFooter(APP.version));
+  stackSections(page);
   revealOnScroll(app);
 }
 
@@ -314,7 +316,7 @@ function render() {
   if (currentPage() === "platform") { renderHome(); window.scrollTo(0, 0); return; }
   renderProject();
   const section = location.hash.match(/^#\/?project\/([\w-]+)/)?.[1];
-  if (section && document.getElementById(section)) document.getElementById(section).scrollIntoView({ block: "start" });
+  if (section && document.getElementById(section)) scrollToId(section, true);
   else window.scrollTo(0, 0);
 }
 
