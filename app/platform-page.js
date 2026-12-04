@@ -2,7 +2,7 @@
 // Project details live on the project page.
 
 import { el } from "./ui/dom.js";
-import { ext, svg } from "./ui/site.js";
+import { ext, scrollToId, svg } from "./ui/site.js";
 import { LINKS } from "./info.js";
 
 const minutes = (s) => (s % 60 === 0 ? `${s / 60} min` : `${(s / 60).toFixed(1)} min`);
@@ -33,35 +33,34 @@ export function fullscreenButton(extraClass = "btn btn--line") {
   return button;
 }
 
-/** First panel: the session console. A welcome beside the setup form, and a way back into unfinished sessions. */
+/** First panel: the session console. A short introduction beside the setup form, and a way back into unfinished sessions. */
 export function consolePanel(version, form, { onDemo, unfinished, onResume }) {
   return el("section", { class: "sheet sheet--first console", id: "console" },
     el("div", { class: "welcome__glow", "aria-hidden": "true" }),
     el("div", { class: "wrap console__in" },
       el("div", { class: "welcome__text" },
         el("p", { class: "eyebrow mono" }, `NEUROSYNC experiment platform · v${version}`),
-        el("h1", { class: "h1 welcome__title" }, "Ready to run ", el("span", { class: "grad" }, "a session?")),
-        el("p", { class: "welcome__sub" }, "Setting up takes about a minute. From there the platform guides the participant through every stage, ",
-          "keeps time and records each answer, so you can stay with the person in the room."),
+        el("h1", { class: "h1 welcome__title" }, "Session console"),
+        el("p", { class: "welcome__sub" }, "Enter the participant ID and lighting condition, confirm that every recording device is running, ",
+          "and start. Each stage is presented in a fixed order and timed, and every event and response is recorded with timestamps."),
         el("div", { class: "cta-row" },
-          el("button", { type: "button", class: "btn btn--line", onclick: onDemo }, "Try the demo first"),
-          fullscreenButton()),
-        el("p", { class: "console__note" }, "Study sessions open in full screen, so the participant sees nothing but the task. ",
-          "Use full screen here to prepare the room the same way."),
+          el("button", { type: "button", class: "btn btn--line", onclick: onDemo }, "Quick demo"),
+          el("button", { type: "button", class: "btn btn--line", onclick: () => scrollToId("details") }, "Details", chevronDown())),
         unfinished.length ? el("div", { class: "resume", role: "status" },
-          el("span", {}, unfinished.length === 1 ? "An unfinished session is saved in this browser." : `${unfinished.length} unfinished sessions are saved in this browser.`),
+          el("span", {}, unfinished.length === 1 ? "An unfinished session is stored in this browser." : `${unfinished.length} unfinished sessions are stored in this browser.`),
           el("button", { type: "button", class: "btn btn--solid btn--sm", onclick: () => onResume(unfinished[0].sessionId) }, `Resume ${unfinished[0].sessionId}`)) : null,
-        el("ul", { class: "assure" },
-          ["Works offline", "Data stay in this browser", "Export as JSON and CSV", "Exit the demo at any time"].map((t) => el("li", {}, t)))),
-      form),
-    el("p", { class: "console__more mono" }, "Session overview, notes and saved sessions below"));
+        el("p", { class: "console__facts mono" }, "Full screen during sessions · works offline · data stored locally until exported")),
+      form));
 }
+
+const chevronDown = () => svg("svg", { viewBox: "0 0 16 16", "aria-hidden": "true", class: "ic ic--down" },
+  svg("path", { d: "M4 6.5l4 4 4-4", fill: "none", stroke: "currentColor", "stroke-width": 1.6, "stroke-linecap": "round", "stroke-linejoin": "round" }));
 
 /** The session ahead: stages and durations, read from the protocol. */
 export function sessionAhead(protocol, timedMinutes) {
   const stages = protocol.stages.filter((s) => s.type !== "end");
-  return el("div", { class: "journey", "aria-label": "The session ahead" },
-    el("p", { class: "journey__head mono" }, el("span", {}, "The session ahead"), el("span", {}, `≈ ${timedMinutes} min + surveys`)),
+  return el("div", { class: "journey", "aria-label": "Protocol stages" },
+    el("p", { class: "journey__head mono" }, el("span", {}, "Protocol stages"), el("span", {}, `≈ ${timedMinutes} min + surveys`)),
     el("ol", {}, stages.map((s, i) => el("li", { class: `journey__step journey__step--${s.type}` },
       el("span", { class: "journey__n mono" }, String(i + 1).padStart(2, "0")),
       el("span", { class: "journey__dot", "aria-hidden": "true" }),
@@ -70,18 +69,18 @@ export function sessionAhead(protocol, timedMinutes) {
     el("p", { class: "journey__foot mono" }, protocol.title));
 }
 
-/** Short practical notes beside the setup form. */
+/** Operating notes beside the protocol stages. */
 export function goodToKnow() {
   const tip = (title, ...text) => el("li", {}, el("strong", {}, title), el("span", {}, ...text));
   return el("section", { class: "panel" },
-    el("h2", {}, "Good to know"),
+    el("h2", {}, "Operating notes"),
     el("ul", { class: "tips" },
-      tip("First time here?", "Run the demo. Every stage plays at ten times speed, and the Exit demo button takes you back here."),
-      tip("Full screen", "Study sessions switch to full screen when they start. The full-screen button in the corner of a running session turns it on or off."),
+      tip("Quick demo", "Runs every stage at ten times normal speed. Exit demo returns to the console; demo records are discarded."),
+      tip("Full screen", "Sessions open in full screen. The control in the top-right corner leaves or re-enters full screen."),
       tip("Operator controls", "Press ", el("kbd", {}, "Ctrl"), " ", el("kbd", {}, "Shift"), " ", el("kbd", {}, "O"),
         " during a session to pause, skip a stage, add a note or abort."),
-      tip("Your data", "Sessions are saved in this browser as they run and can be resumed after a reload. Export them when you finish."),
-      tip("Your own protocol", "Load a protocol file with ", el("code", {}, "?protocol=path/to/file.json"), ".")),
+      tip("Data storage", "Each session is saved in this browser as it runs and can be resumed after a reload. Export the files when the session ends."),
+      tip("Custom protocol", "Load a protocol file with ", el("code", {}, "?protocol=path/to/file.json"), ".")),
     el("p", { class: "p-links" },
       ext(`${LINKS.source}/blob/main/docs/protocol-format.md`, "Protocol format"),
       ext(`${LINKS.source}/blob/main/docs/data-format.md`, "Data format"),

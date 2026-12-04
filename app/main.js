@@ -103,7 +103,8 @@ function setupForm(protocol, surveys) {
     error,
     el("div", { class: "actions" },
       el("button", { class: "button button--primary", type: "submit", name: "mode", value: "study" }, "Start session"),
-      el("button", { class: "button", type: "submit", name: "mode", value: "demo", formnovalidate: true }, "Try a demo")));
+      // Quick demo is started from the console; this hidden submitter carries the mode.
+      el("button", { class: "button", type: "submit", name: "mode", value: "demo", formnovalidate: true, hidden: true, tabindex: -1 }, "Quick demo")));
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -155,17 +156,18 @@ async function renderHome() {
       el("ul", {}, errors.map((e) => el("li", {}, e)))));
     return;
   }
-  const runDemo = () => document.querySelector('form.setup button[value="demo"]')?.click();
+  const form = setupForm(protocol, surveys);
+  const runDemo = () => { const f = form.querySelector("form"); f.requestSubmit(f.querySelector('button[value="demo"]')); };
   const resume = (id) => resumeSession(id, protocol, surveys);
   const unfinished = store.list().filter((s) => s.status === "running");
   const minutes = Math.round(timedDurationSeconds(protocol) / 60);
   // Two stacked panels: the session console, then everything else about running sessions.
   const page = el("main", { class: "site site--platform" },
-    consolePanel(APP.version, setupForm(protocol, surveys), { onDemo: runDemo, unfinished, onResume: resume }),
-    el("section", { class: "sheet section section--band", id: "about-sessions" }, el("div", { class: "wrap" },
+    consolePanel(APP.version, form, { onDemo: runDemo, unfinished, onResume: resume }),
+    el("section", { class: "sheet section section--band", id: "details" }, el("div", { class: "wrap" },
       el("div", { class: "s-head" },
-        el("p", { class: "eyebrow mono" }, "Before you start"),
-        el("h2", { class: "h2" }, "What the participant will go through")),
+        el("p", { class: "eyebrow mono" }, "Details"),
+        el("h2", { class: "h2" }, "Protocol and operating notes")),
       el("div", { class: "home-grid" }, sessionAhead(protocol, minutes), goodToKnow()),
       sessionsPanel(resume))));
   mount(app, topbar(), page, platformFooter());
@@ -178,7 +180,8 @@ function startSession({ protocol, surveys, mode, setup, checklist }) {
   const record = createRecord({ app: APP, protocol, setup, clock, environment: { ...environment(), timeScale: speed } });
   logEvent(record, clock, "setup", { checklist });
   store.save(record);
-  if (mode === "study" && document.documentElement.requestFullscreen) {
+  // Study sessions and demos both run in full screen, so the participant sees only the task.
+  if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
     document.documentElement.requestFullscreen().catch(() => {});
   }
   run(record, runProtocol, surveys, 0, false);
@@ -197,7 +200,7 @@ function resumeSession(sessionId, protocol, surveys) {
 function run(record, protocol, surveys, fromIndex, resumed) {
   document.body.classList.add("is-running");
   const stageRoot = el("main", { class: "run" });
-  mount(app, stageRoot, operatorPanel(), fullscreenButton("fs-corner"), record.session.mode === "demo" ? demoBar() : null);
+  mount(app, stageRoot, operatorPanel(), runControls(record.session.mode === "demo"));
   runner = new SessionRunner({
     root: stageRoot, record, protocol, surveys, clock,
     save: (r) => store.save(r),
@@ -207,11 +210,13 @@ function run(record, protocol, surveys, fromIndex, resumed) {
 }
 
 /** Shown during a demo: says it is a demo and offers a way out. */
-function demoBar() {
-  return el("div", { class: "demo-bar", role: "region", "aria-label": "Demo session" },
-    el("span", { class: "demo-bar__tag" }, "Demo"),
-    el("span", { class: "demo-bar__text" }, "Shortened timings · not for data collection"),
-    el("button", { type: "button", class: "demo-bar__exit", onclick: exitDemo }, "Exit demo"));
+/** Top-right controls of a running session: the demo badge with its exit, and full screen. */
+function runControls(demo) {
+  return el("div", { class: "run-controls", role: "region", "aria-label": "Session controls" },
+    demo ? el("div", { class: "demo-bar" },
+      el("span", { class: "demo-bar__tag" }, "Demo"),
+      el("button", { type: "button", class: "demo-bar__exit", onclick: exitDemo }, "Exit demo")) : null,
+    fullscreenButton("fs-corner"));
 }
 
 /** Leave a demo at any point: stop it, discard its record and return to the start page. */

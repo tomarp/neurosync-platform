@@ -12,7 +12,7 @@ async function answerSurvey(page) {
 test("a full study session is recorded and exportable", async ({ page }) => {
   test.setTimeout(180_000);
   await page.goto("/?speed=0.01");
-  await expect(page.getByRole("heading", { name: "Ready to run a session?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Session console" })).toBeVisible();
 
   // Setup rejects an invalid participant id.
   await page.getByLabel("Participant ID").fill("X1");
@@ -115,11 +115,12 @@ test("the project page is the landing page and the header toggles between projec
   await expect(page.locator("body")).not.toContainText("@unipg.it");
   await page.locator(".page-toggle").getByRole("link", { name: "Platform" }).click();
   await expect(page).toHaveURL(/#\/platform$/);
-  await expect(page.getByRole("heading", { name: "Ready to run a session?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Session console" })).toBeVisible();
   await expect(page.locator(".page-toggle__item.is-active")).toHaveText("Platform");
   // Platform: the session console and the information about sessions are two stacked panels.
   await expect(page.locator("main > .sheet")).toHaveCount(2);
-  await expect(page.locator("#console").getByRole("button", { name: "Full screen" })).toBeVisible();
+  await page.locator("#console").getByRole("button", { name: "Details" }).click();
+  await expect(page.getByRole("heading", { name: "Protocol and operating notes" })).toBeInViewport();
   await page.locator(".page-toggle").getByRole("link", { name: "Project" }).click();
   await expect(page.locator(".page-toggle__item.is-active")).toHaveText("Project");
 });
@@ -136,13 +137,14 @@ test("output cards carry a citation that copies to the clipboard", async ({ page
 
 test("a demo can be left at any time", async ({ page }) => {
   await page.goto("/#/platform");
-  await page.getByRole("button", { name: "Try the demo first" }).click();
+  await page.getByRole("button", { name: "Quick demo" }).click();
   await expect(page.locator(".demo-bar")).toBeVisible();
-  await expect(page.locator(".fs-corner")).toBeVisible();
+  await expect(page.locator(".run-controls .fs-corner")).toBeVisible();
+  await expect(page.locator(".run-controls .demo-bar")).toHaveText(/Demo\s*Exit demo/);
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByRole("heading", { name: "Entry survey" })).toBeVisible();
   await page.getByRole("button", { name: "Exit demo" }).click();
-  await expect(page.getByRole("heading", { name: "Ready to run a session?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Session console" })).toBeVisible();
   await expect(page.locator("table.sessions")).toHaveCount(0);
   const stored = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("neurosync:session:")).length);
   expect(stored).toBe(0);
@@ -214,7 +216,7 @@ test("page screenshots for review", async ({ page }) => {
   // A demo in progress, with its exit button.
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/#/platform");
-  await page.getByRole("button", { name: "Try the demo first" }).click();
+  await page.getByRole("button", { name: "Quick demo" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
   await page.locator("fieldset.survey-item").first().waitFor();
   await page.screenshot({ path: "screenshots/demo.png" });
