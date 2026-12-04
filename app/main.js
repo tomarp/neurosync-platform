@@ -61,30 +61,47 @@ const platformFooter = () => siteFooter(APP.version, { compact: true });
 
 const STATUS = { running: "unfinished", completed: "completed", aborted: "aborted" };
 
-/** Every session stored in this browser. Each one can be exported; unfinished ones can also be resumed. */
-function sessionsPanel(onResume, nStages) {
-  const sessions = store.list();
-  if (sessions.length === 0) return null;
+/**
+ * Recordings panel: every session stored in this browser, unfinished ones first (resume, export, delete), then
+ * finished ones (export, delete). Sessions stay until deleted.
+ */
+function recordingsPanel(sessions, onResume, nStages) {
   const started = (iso) => (iso ? new Date(iso).toLocaleString(undefined, { dateStyle: "short", timeStyle: "short" }) : "");
-  return el("section", { class: "panel", id: "saved-sessions" },
-    el("h2", {}, "Recorded sessions"),
-    el("p", { class: "note" }, "Sessions stay here until you delete them. Export writes the session record and its event, trial and survey tables."),
-    el("div", { class: "table-scroll" }, el("table", { class: "sessions" },
-      el("thead", {}, el("tr", {}, ["Session", "Started", "Condition", "Mode", "Status", "Progress", "Events", ""].map((h) => el("th", {}, h)))),
-      el("tbody", {}, sessions.map((s) => el("tr", { class: `sessions__row sessions__row--${s.status}` },
-        el("td", {}, s.sessionId), el("td", {}, started(s.startedAt)), el("td", {}, s.condition), el("td", {}, s.mode),
-        el("td", {}, el("span", { class: `pill-status pill-status--${s.status}` }, STATUS[s.status] ?? s.status)),
-        el("td", {}, s.status === "running" ? `stage ${s.stageIndex + 1} of ${nStages}` : "–"), el("td", {}, String(s.nEvents)),
-        el("td", { class: "sessions__actions" },
-          s.status === "running" ? el("button", { class: "button button--small", type: "button", onclick: () => onResume(s.sessionId) }, "Resume") : null,
-          el("button", { class: "button button--small", type: "button", onclick: () => exportAll(store.load(s.sessionId)) }, "Export"),
-          el("button", {
-            class: "button button--small button--quiet", type: "button",
-            onclick: (e) => {
-              if (e.currentTarget.dataset.confirm !== "1") { e.currentTarget.dataset.confirm = "1"; e.currentTarget.textContent = "Confirm delete"; return; }
-              store.remove(s.sessionId); renderHome();
-            },
-          }, "Delete"))))))));
+  const del = (s) => el("button", {
+    class: "button button--small button--quiet", type: "button",
+    onclick: (e) => {
+      if (e.currentTarget.dataset.confirm !== "1") { e.currentTarget.dataset.confirm = "1"; e.currentTarget.textContent = "Confirm delete"; return; }
+      store.remove(s.sessionId); renderHome();
+    },
+  }, "Delete");
+  const exp = (s) => el("button", { class: "button button--small", type: "button", onclick: () => exportAll(store.load(s.sessionId)) }, "Export");
+  const table = (rows, columns, cells) => el("div", { class: "table-scroll" }, el("table", { class: "sessions" },
+    el("thead", {}, el("tr", {}, columns.map((h) => el("th", {}, h)))),
+    el("tbody", {}, rows.map((s) => el("tr", { class: `sessions__row sessions__row--${s.status}` }, cells(s))))));
+  const unfinished = sessions.filter((s) => s.status === "running");
+  const finished = sessions.filter((s) => s.status !== "running");
+  const group = (title, n, body) => el("div", { class: "rec-group" },
+    el("h3", { class: "rec-group__title" }, title, el("span", { class: "count mono" }, String(n))), body);
+  return el("section", { class: "sheet section", id: "recordings", dataset: { stack: "fit" } }, el("div", { class: "wrap" },
+    el("div", { class: "s-head" },
+      el("p", { class: "eyebrow mono" }, "Recordings"),
+      el("h2", { class: "h2" }, "Recorded sessions"),
+      el("p", { class: "s-lead" }, "Stored in this browser until deleted. Export writes the session record with its event, trial and survey tables.")),
+    sessions.length === 0 ? el("p", { class: "rec-empty" }, "No sessions recorded in this browser yet.") : [
+      group("Unfinished", unfinished.length, unfinished.length
+        ? table(unfinished, ["Session", "Started", "Condition", "Mode", "Progress", ""], (s) => [
+          el("td", { class: "mono" }, s.sessionId), el("td", {}, started(s.startedAt)), el("td", {}, s.condition), el("td", {}, s.mode),
+          el("td", {}, el("span", { class: "pill-status pill-status--running" }, `stage ${s.stageIndex + 1} of ${nStages}`)),
+          el("td", { class: "sessions__actions" },
+            el("button", { class: "button button--small button--primary", type: "button", onclick: () => onResume(s.sessionId) }, "Resume"), exp(s), del(s))])
+        : el("p", { class: "rec-empty" }, "None. Every recording in this browser has finished.")),
+      group("Finished", finished.length, finished.length
+        ? table(finished, ["Session", "Started", "Condition", "Mode", "Status", "Events", ""], (s) => [
+          el("td", { class: "mono" }, s.sessionId), el("td", {}, started(s.startedAt)), el("td", {}, s.condition), el("td", {}, s.mode),
+          el("td", {}, el("span", { class: `pill-status pill-status--${s.status}` }, STATUS[s.status] ?? s.status)), el("td", {}, String(s.nEvents)),
+          el("td", { class: "sessions__actions" }, exp(s), del(s))])
+        : el("p", { class: "rec-empty" }, "None yet.")),
+    ]));
 }
 
 function setupForm(protocol, surveys) {
@@ -139,7 +156,7 @@ function setupForm(protocol, surveys) {
       },
     });
   });
-  return el("section", { class: "panel panel--primary" }, el("h2", {}, "New session"), form);
+  return el("section", { class: "panel panel--primary" }, el("h2", {}, "Session setup"), form);
 }
 
 async function renderHome() {
@@ -167,15 +184,15 @@ async function renderHome() {
   const resume = (id) => resumeSession(id, protocol, surveys);
   const sessions = store.list();
   const minutes = Math.round(timedDurationSeconds(protocol) / 60);
-  // Two stacked panels: the session console, then everything else about running sessions.
+  // Three stacked panels: a new recording, the recorded sessions, and the protocol details.
   const page = el("main", { class: "site site--platform" },
-    consolePanel(APP.version, form, { protocol, minutes, sessions, onResume: resume }),
+    consolePanel(APP.version, form, { protocol, minutes, sessions }),
+    recordingsPanel(sessions, resume, protocol.stages.length),
     el("section", { class: "sheet section section--band", id: "details" }, el("div", { class: "wrap" },
       el("div", { class: "s-head" },
         el("p", { class: "eyebrow mono" }, "Details"),
         el("h2", { class: "h2" }, "Protocol and operating notes")),
-      el("div", { class: "home-grid" }, sessionAhead(protocol, minutes), goodToKnow()),
-      sessionsPanel(resume, protocol.stages.length))));
+      el("div", { class: "home-grid" }, sessionAhead(protocol, minutes), goodToKnow()))));
   mount(app, topbar(), page, platformFooter());
   stackSections(page);
 }

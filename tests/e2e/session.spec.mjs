@@ -12,7 +12,7 @@ async function answerSurvey(page) {
 test("a full study session is recorded and exportable", async ({ page }) => {
   test.setTimeout(180_000);
   await page.goto("/?speed=0.01");
-  await expect(page.getByRole("heading", { name: "Session console" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "New recording" })).toBeVisible();
 
   // Setup rejects an invalid participant id.
   await page.getByLabel("Participant ID").fill("X1");
@@ -94,12 +94,11 @@ test("an unfinished session can be resumed after a reload", async ({ page }) => 
   await expect(page.getByRole("heading", { name: "Entry survey" })).toBeVisible();
   await page.goto("/?speed=0.01");
   const row = page.locator("table.sessions tr", { hasText: "P98_" });
-  await expect(row).toContainText("unfinished");
+  await expect(row).toContainText("stage");
+  await expect(page.locator("#console .resume")).toContainText("1 unfinished recording");
   // Recordings jumps to the list of recorded sessions.
   await page.locator(".console__recordings").click();
-  await expect(page.locator("#saved-sessions")).toBeInViewport();
-  // The console lists every unfinished session with its own Resume button.
-  await expect(page.locator(".unfinished li", { hasText: "P98_" }).getByRole("button", { name: "Resume" })).toBeVisible();
+  await expect(page.locator("#recordings h2")).toBeInViewport();
   await row.getByRole("button", { name: "Resume" }).click();
   await expect(page.getByRole("heading", { name: "Entry survey" })).toBeVisible();
   const types = await page.evaluate(() => {
@@ -127,10 +126,10 @@ test("the project page is the landing page and the header toggles between projec
   await expect(page.locator("body")).not.toContainText("@unipg.it");
   await page.locator(".page-toggle").getByRole("link", { name: "Platform" }).click();
   await expect(page).toHaveURL(/#\/platform$/);
-  await expect(page.getByRole("heading", { name: "Session console" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "New recording" })).toBeVisible();
   await expect(page.locator(".page-toggle__item.is-active")).toHaveText("Platform");
-  // Platform: the session console and the information about sessions are two stacked panels.
-  await expect(page.locator("main > .sheet")).toHaveCount(2);
+  // Platform: new recording, recorded sessions and details are three stacked panels.
+  await expect(page.locator("main > .sheet")).toHaveCount(3);
   await page.locator(".console__details").click();
   await expect(page.getByRole("heading", { name: "Protocol and operating notes" })).toBeInViewport();
   await page.locator(".page-toggle").getByRole("link", { name: "Project" }).click();
@@ -156,7 +155,7 @@ test("a demo can be left at any time", async ({ page }) => {
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByRole("heading", { name: "Entry survey" })).toBeVisible();
   await page.getByRole("button", { name: "Exit demo" }).click();
-  await expect(page.getByRole("heading", { name: "Session console" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "New recording" })).toBeVisible();
   await expect(page.locator("table.sessions")).toHaveCount(0);
   const stored = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("neurosync:session:")).length);
   expect(stored).toBe(0);
@@ -225,6 +224,19 @@ test("page screenshots for review", async ({ page }) => {
     await page.waitForTimeout(400);
     await page.screenshot({ path: `screenshots/${name}.png` });
   }
+  // The recordings panel with an unfinished session.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  page.on("dialog", (dialog) => dialog.accept());
+  await page.goto("/?speed=0.01#/platform");
+  await page.getByLabel("Participant ID").fill("P90");
+  await page.getByLabel("Lighting condition").selectOption("blue");
+  await page.getByRole("button", { name: "Record session" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.goto("/#/platform");
+  await page.locator(".console__recordings").click();
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: "screenshots/recordings.png" });
+  await page.evaluate(() => scrollTo(0, 0));
   // A demo in progress, with its exit button.
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/#/platform");

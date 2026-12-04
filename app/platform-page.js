@@ -63,54 +63,40 @@ function clockCard(session) {
   return card;
 }
 
-/** Sessions stored in this browser: every unfinished one with its own Resume, and how many finished ones can be exported. */
-function sessionsCard(sessions, nStages, onResume) {
-  const unfinished = sessions.filter((s) => s.status === "running");
-  const finished = sessions.length - unfinished.length;
-  return el("div", { class: `stat-card${unfinished.length ? " stat-card--wide" : ""}` },
-    el("span", { class: "stat-card__lbl mono" }, "Recorded sessions"),
-    el("span", { class: "stat-card__big mono" }, String(sessions.length)),
-    unfinished.length ? el("ul", { class: "unfinished" }, unfinished.map((s) => el("li", {},
-      el("span", { class: "unfinished__id mono" }, s.sessionId),
-      el("span", { class: "unfinished__at" }, `stage ${s.stageIndex + 1} of ${nStages}`),
-      el("button", { type: "button", class: "stat-card__action", onclick: () => onResume(s.sessionId) }, "Resume")))) : null,
-    el("span", { class: "stat-card__sub" },
-      sessions.length === 0 ? "None recorded yet" : `${unfinished.length} unfinished · ${finished} finished, `,
-      sessions.length ? el("button", { type: "button", class: "link-btn", onclick: () => scrollToId("saved-sessions") }, "export from the list") : null));
-}
-
-/** First panel: a status board for the operator beside the setup form. */
-export function consolePanel(version, form, { protocol, minutes, sessions, onResume }) {
+/** First panel, dedicated to starting a recording: the setup form, with the context an operator needs beside it. */
+export function consolePanel(version, form, { protocol, minutes, sessions }) {
   const stages = protocol.stages.filter((s) => s.type !== "end");
-  const unfinished = sessions.filter((s) => s.status === "running");
+  const unfinished = sessions.filter((s) => s.status === "running").length;
   const key = (k) => el("kbd", {}, k);
   return el("section", { class: "sheet sheet--first console", id: "console", dataset: { stack: "fit" } },
     el("div", { class: "welcome__glow", "aria-hidden": "true" }),
     el("div", { class: "wrap console__in" },
       el("div", { class: "welcome__text" },
         el("p", { class: "eyebrow mono" }, `NEUROSYNC experiment platform · v${version}`),
-        el("h1", { class: "h1 welcome__title" }, "Session console"),
+        el("h1", { class: "h1 welcome__title" }, "New recording"),
         el("p", { class: "welcome__sub" }, "Register the participant, confirm that every recording device is running, and record. ",
           "Stages run in a fixed order and every event is timestamped."),
+        unfinished ? el("div", { class: "resume", role: "status" },
+          el("span", {}, unfinished === 1 ? "1 unfinished recording in this browser" : `${unfinished} unfinished recordings in this browser`),
+          el("button", { type: "button", class: "btn btn--solid btn--sm", onclick: () => scrollToId("recordings") }, "Review")) : null,
         el("div", { class: "board" },
           clockCard(protocol.session),
-          sessionsCard(sessions, stages.length + 1, onResume),
-          el("div", { class: "stat-card stat-card--wide" },
+          el("div", { class: "stat-card" },
             el("span", { class: "stat-card__lbl mono" }, "Protocol"),
-            el("span", { class: "stat-card__title" }, protocol.title),
+            el("span", { class: "stat-card__big mono" }, `≈ ${minutes} min`),
             el("span", { class: "strip", "aria-hidden": "true" }, stages.map((s) => el("i", {
               class: `strip__seg strip__seg--${s.type}`, style: `flex-grow:${stageWeight(s)}`, title: s.title,
             }))),
-            el("span", { class: "stat-card__sub" }, `${stages.length} stages · about ${minutes} min timed, plus self-paced surveys`)),
+            el("span", { class: "stat-card__sub" }, `${stages.length} stages, plus self-paced surveys`)),
           el("div", { class: "stat-card stat-card--wide" },
-            el("span", { class: "stat-card__lbl mono" }, "During a session"),
+            el("span", { class: "stat-card__lbl mono" }, "During a recording"),
             el("span", { class: "keys" },
               el("span", {}, key("Ctrl"), key("Shift"), key("O"), " operator panel"),
               el("span", {}, key("1"), "–", key("3"), " answer a trial"),
               el("span", {}, key("Esc"), " leave full screen")))),
         el("div", { class: "console__nav" },
-          el("button", { type: "button", class: "btn btn--line btn--sm console__recordings", disabled: sessions.length === 0,
-            onclick: () => scrollToId("saved-sessions") }, "Recordings", el("span", { class: "count mono" }, String(sessions.length))),
+          el("button", { type: "button", class: "btn btn--line btn--sm console__recordings", onclick: () => scrollToId("recordings") },
+            "Recordings", el("span", { class: "count mono" }, String(sessions.length))),
           el("button", { type: "button", class: "btn btn--line btn--sm console__details", onclick: () => scrollToId("details") }, "Details", chevronDown()))),
       form));
 }
