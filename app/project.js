@@ -2,12 +2,12 @@
 
 import { el } from "./ui/dom.js";
 import { arrow, copyButton, ext, liveMark, productMock, scrollToId, svg } from "./ui/site.js";
-import { AUTHOR, LIGHTING, LINKS, OUTPUTS, PEOPLE, PHASES, PRINCIPLES, PROJECT_FULL, STATS, STREAMS, STUDIES } from "./info.js";
+import { LIGHTING, LINKS, OUTPUTS, PEOPLE, PHASES, PRINCIPLES, PROJECT_FULL, STATS, STREAMS, STUDIES } from "./info.js";
 
 /** Sections of the project page, in order; the section tracker follows this list. */
 export const PROJECT_SECTIONS = [
   ["top", "Overview"], ["resources", "Outputs"], ["publications", "Publications"], ["study", "Question"], ["session", "Session"],
-  ["data", "Data streams"], ["platform", "Platform"], ["method", "Method"], ["team", "Team & contact"],
+  ["data", "Data streams"], ["platform", "Platform"], ["method", "Method"], ["team", "Team"],
 ];
 
 const head = (kicker, title, lead) => el("div", { class: "s-head rv" },
@@ -98,10 +98,10 @@ function outputCard(o) {
     el("h3", { class: "h3" }, o.title),
     el("p", {}, o.note),
     el("p", { class: "card__id mono" }, `${o.where} · ${o.id}`),
-    ext(o.href, [el("span", {}, o.action), external()], { class: "btn btn--line btn--sm output__go" }),
-    el("div", { class: "cite-box" },
-      el("div", { class: "cite-box__top" }, el("span", { class: "mono" }, "How to cite"), copyButton(o.cite, `citation for the ${o.kind.toLowerCase()}`)),
-      el("p", {}, o.cite)));
+    el("div", { class: "output__actions" },
+      ext(o.href, [el("span", {}, o.action), external()], { class: "btn btn--line btn--sm" }),
+      copyButton(o.cite, `citation for the ${o.kind.toLowerCase()}`, "Cite")),
+    el("p", { class: "output__cite" }, o.cite));
 }
 
 export function projectPage() {
@@ -125,7 +125,7 @@ export function projectPage() {
             quick(ext(LINKS.dataset, [el("span", {}, "Dataset"), external()])),
             quick(el("button", { type: "button", onclick: () => scrollToId("publications") }, "Publications")),
             quick(ext(LINKS.project, [el("span", {}, "Code"), external()])),
-            quick(el("button", { type: "button", onclick: () => scrollToId("resources") }, "How to cite")))))),
+            quick(el("button", { type: "button", onclick: () => scrollToId("resources") }, "Cite")))))),
 
     el("section", { class: "stats" }, el("div", { class: "wrap stats__in" },
       STATS.map((s) => el("div", { class: "stat rv" }, el("span", { class: "stat__v" }, s.value), el("span", { class: "stat__l" }, s.label))))),
@@ -182,28 +182,20 @@ export function projectPage() {
         el("span", { class: "flow__n mono" }, String(i + 1).padStart(2, "0")), el("h3", { class: "h3" }, p.title), el("p", {}, p.text)))))),
 
     el("section", { class: "section section--band", id: "team" }, el("div", { class: "wrap" },
-      head("Team and contact", "Who is behind NEUROSYNC"),
+      head("Team", "Who is behind NEUROSYNC"),
       el("div", { class: "grid grid--3" },
         PEOPLE.map((p) => el("article", { class: "card person rv" },
           el("div", { class: "avatar" }, initials(p.name)),
           el("h3", { class: "h3" }, p.name), el("p", {}, p.role),
-          ext(`https://orcid.org/${p.orcid}`, `ORCID ${p.orcid}`, { class: "mono small" }))),
+          el("p", { class: "person__links" },
+            ext(`https://orcid.org/${p.orcid}`, "ORCID"), p.github ? ext(p.github, "GitHub") : null, p.linkedin ? ext(p.linkedin, "LinkedIn") : null))),
         el("article", { class: "card person rv" },
           el("p", { class: "eyebrow mono" }, "Affiliation"),
           el("h3", { class: "h3" }, "University of Perugia"),
           el("p", {}, "Environmental Applied Physics Lab at CIRIAF, Department of Engineering, Perugia, Italy."),
           el("p", { class: "muted small" }, "Part of the doctoral research of Puneet Tomar in the ", ext(LINKS.music, "MuSIC"),
             " Marie Skłodowska-Curie doctoral network on multi-sensory solutions for human-building resilience. ",
-            "Approved by the University of Perugia Ethical Board (Protocol 11/2024); all participants gave informed consent."))),
-      el("div", { class: "contact rv" },
-        el("div", {},
-          el("p", { class: "eyebrow mono" }, "Contact"),
-          el("h3", { class: "h3" }, "Questions about the study, the dataset or the platform?"),
-          el("p", { class: "muted" }, `Write to ${AUTHOR.name} at the University of Perugia.`)),
-        el("div", { class: "contact__links" },
-          el("a", { class: "btn btn--solid", href: `mailto:${AUTHOR.email}` }, AUTHOR.email),
-          el("div", { class: "contact__row" },
-            ext(`https://orcid.org/${AUTHOR.orcid}`, "ORCID"), ext(AUTHOR.github, "GitHub"), ext(AUTHOR.linkedin, "LinkedIn")))))));
+            "Approved by the University of Perugia Ethical Board (Protocol 11/2024); all participants gave informed consent."))))));
 }
 
 const initials = (name) => { const w = name.split(" "); return `${w[0][0]}${w.at(-1)[0]}`; };

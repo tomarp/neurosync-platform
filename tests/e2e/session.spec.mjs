@@ -12,7 +12,7 @@ async function answerSurvey(page) {
 test("a full study session is recorded and exportable", async ({ page }) => {
   test.setTimeout(180_000);
   await page.goto("/?speed=0.01");
-  await expect(page.getByRole("heading", { name: "Multisensory experiments in the browser" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Ready to run a session?" })).toBeVisible();
 
   // Setup rejects an invalid participant id.
   await page.getByLabel("Participant ID").fill("X1");
@@ -112,9 +112,10 @@ test("the project page is the landing page and the header toggles between projec
   await expect(page.locator(".site-footer")).toContainText("University of Perugia");
   await expect(page.locator(".site-footer")).toContainText("101073357");
   await expect(page.locator(".site-footer")).not.toContainText("Denmark");
+  await expect(page.locator("body")).not.toContainText("@unipg.it");
   await page.locator(".page-toggle").getByRole("link", { name: "Platform" }).click();
   await expect(page).toHaveURL(/#\/platform$/);
-  await expect(page.getByRole("heading", { name: "Multisensory experiments in the browser" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Ready to run a session?" })).toBeVisible();
   await expect(page.locator(".page-toggle__item.is-active")).toHaveText("Platform");
   await page.locator(".page-toggle").getByRole("link", { name: "Project" }).click();
   await expect(page.locator(".page-toggle__item.is-active")).toHaveText("Project");
@@ -123,11 +124,24 @@ test("the project page is the landing page and the header toggles between projec
 test("output cards carry a citation that copies to the clipboard", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/");
-  await expect(page.locator(".output .cite-box")).toHaveCount(4);
+  await expect(page.locator(".output .output__cite")).toHaveCount(4);
   await page.getByRole("button", { name: "Copy citation for the dataset" }).click();
   await expect(page.locator(".output .copy.is-done")).toHaveCount(1);
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   expect(copied).toContain("https://doi.org/10.5281/zenodo.20733804");
+});
+
+test("a demo can be left at any time", async ({ page }) => {
+  await page.goto("/#/platform");
+  await page.getByRole("button", { name: "Try the demo first" }).click();
+  await expect(page.locator(".demo-bar")).toBeVisible();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByRole("heading", { name: "Entry survey" })).toBeVisible();
+  await page.getByRole("button", { name: "Exit demo" }).click();
+  await expect(page.getByRole("heading", { name: "Ready to run a session?" })).toBeVisible();
+  await expect(page.locator("table.sessions")).toHaveCount(0);
+  const stored = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("neurosync:session:")).length);
+  expect(stored).toBe(0);
 });
 
 test("the section tracker follows the reader", async ({ page }) => {
@@ -168,5 +182,13 @@ test("page screenshots for review", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/#/project/data");
   await page.locator(".pill__btn").click();
+  await page.waitForTimeout(500);
   await page.screenshot({ path: "screenshots/tracker-mobile.png" });
+  // A demo in progress, with its exit button.
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/#/platform");
+  await page.getByRole("button", { name: "Try the demo first" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.locator("fieldset.survey-item").first().waitFor();
+  await page.screenshot({ path: "screenshots/demo.png" });
 });
