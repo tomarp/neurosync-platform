@@ -167,16 +167,17 @@ async function copyText(text) {
   area.remove(); return ok;
 }
 
-/** Icon button that copies `text` to the clipboard and confirms. */
-export function copyButton(text, what) {
-  const msg = el("span", { class: "copy__msg", role: "status" });
-  const button = el("button", { type: "button", class: "copy", title: "Copy to clipboard", "aria-label": `Copy ${what}` }, copyIcon(), checkIcon(), msg);
+/** Button with a copy icon (and an optional visible label) that copies `text` to the clipboard and confirms. */
+export function copyButton(text, what, label = "") {
+  const msg = el("span", { class: label ? "copy__label" : "copy__msg", role: "status" }, label);
+  const button = el("button", { type: "button", class: `copy${label ? " copy--label" : ""}`, title: `Copy ${what} to the clipboard`, "aria-label": `Copy ${what}` },
+    el("span", { class: "copy__icons" }, copyIcon(), checkIcon()), msg);
   let timer = 0;
   button.addEventListener("click", async () => {
     const ok = await copyText(text);
     button.classList.toggle("is-done", ok);
     msg.textContent = ok ? "Copied" : "Select and copy";
-    clearTimeout(timer); timer = setTimeout(() => { button.classList.remove("is-done"); msg.textContent = ""; }, 1800);
+    clearTimeout(timer); timer = setTimeout(() => { button.classList.remove("is-done"); msg.textContent = label; }, 1800);
   });
   return button;
 }
@@ -243,7 +244,7 @@ export function siteFooter(version, { compact = false } = {}) {
           projectLink("publications", "Publications"), ext(LINKS.project, "Code and results")),
         col("Platform", el("a", { href: "#/platform" }, "Run a session"), ext(LINKS.source, "Source code"), ext(LINKS.software, "Zenodo archive"),
           ext(`${LINKS.source}/blob/main/docs/protocol-format.md`, "Protocol format")),
-        col("Contact", projectLink("team", "Team and affiliation"), el("a", { href: `mailto:${AUTHOR.email}` }, AUTHOR.email),
+        col("Contact", projectLink("team", "Team and affiliation"),
           ext(`https://orcid.org/${AUTHOR.orcid}`, "ORCID"), ext(AUTHOR.github, "GitHub"), ext(AUTHOR.linkedin, "LinkedIn"))),
       bottom));
 }

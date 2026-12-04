@@ -10,7 +10,7 @@ import { buildExports } from "./core/export.js";
 import { createStore, makeSessionId } from "./core/store.js";
 import { siteNav, siteFooter, revealOnScroll, sectionTracker } from "./ui/site.js";
 import { projectPage, PROJECT_SECTIONS } from "./project.js";
-import { platformHead, protocolPanel } from "./platform-page.js";
+import { platformWelcome, goodToKnow } from "./platform-page.js";
 import { PROJECT_FULL } from "./info.js";
 
 export const APP = { name: "NEUROSYNC experiment platform", version: "2.0.0" };
@@ -155,9 +155,14 @@ async function renderHome() {
       el("ul", {}, errors.map((e) => el("li", {}, e)))));
     return;
   }
+  const toSetup = () => {
+    document.getElementById("setup")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    document.querySelector('form.setup input[name="participantId"]')?.focus({ preventScroll: true });
+  };
+  const runDemo = () => document.querySelector('form.setup button[value="demo"]')?.click();
   mount(app, topbar(), shell(
-    platformHead(APP.version),
-    el("div", { class: "home-grid" }, setupForm(protocol, surveys), protocolPanel(protocol, Math.round(timedDurationSeconds(protocol) / 60))),
+    platformWelcome(APP.version, protocol, Math.round(timedDurationSeconds(protocol) / 60), { onStart: toSetup, onDemo: runDemo }),
+    el("div", { class: "home-grid", id: "setup" }, setupForm(protocol, surveys), goodToKnow()),
     sessionsPanel((id) => resumeSession(id, protocol, surveys))), platformFooter());
 }
 
@@ -186,13 +191,34 @@ function resumeSession(sessionId, protocol, surveys) {
 function run(record, protocol, surveys, fromIndex, resumed) {
   document.body.classList.add("is-running");
   const stageRoot = el("main", { class: "run" });
-  mount(app, stageRoot, operatorPanel(), record.session.mode === "demo" ? el("div", { class: "demo-badge" }, "Demo") : null);
+  mount(app, stageRoot, operatorPanel(), record.session.mode === "demo" ? demoBar() : null);
   runner = new SessionRunner({
     root: stageRoot, record, protocol, surveys, clock,
     save: (r) => store.save(r),
     onFinish: (r) => renderDone(r),
   });
   runner.start(fromIndex, resumed);
+}
+
+/** Shown during a demo: says it is a demo and offers a way out. */
+function demoBar() {
+  return el("div", { class: "demo-bar", role: "region", "aria-label": "Demo session" },
+    el("span", { class: "demo-bar__tag" }, "Demo"),
+    el("span", { class: "demo-bar__text" }, "Shortened timings · not for data collection"),
+    el("button", { type: "button", class: "demo-bar__exit", onclick: exitDemo }, "Exit demo"));
+}
+
+/** Leave a demo at any point: stop it, discard its record and return to the start page. */
+function exitDemo() {
+  const current = runner;
+  if (!current || current.record.session.mode !== "demo") return;
+  current.onFinish = () => {};
+  current.abort();
+  store.remove(current.record.session.sessionId);
+  runner = null;
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  renderHome();
+  window.scrollTo(0, 0);
 }
 
 function operatorPanel() {

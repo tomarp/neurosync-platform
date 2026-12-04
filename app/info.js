@@ -8,13 +8,13 @@ export const AUTHOR = {
   name: "Puneet Tomar",
   affiliation: "Environmental Applied Physics Lab at CIRIAF, Department of Engineering, University of Perugia, Italy",
   orcid: "0000-0002-5168-5471",
-  email: "puneet.tomar@unipg.it",
   github: "https://github.com/tomarp",
   linkedin: "https://www.linkedin.com/in/tomarp/",
 };
 
 export const PEOPLE = [
-  { name: "Puneet Tomar", role: "Study design, data collection, analysis and software", orcid: "0000-0002-5168-5471" },
+  { name: "Puneet Tomar", role: "Study design, data collection, analysis and software", orcid: "0000-0002-5168-5471",
+    github: "https://github.com/tomarp", linkedin: "https://www.linkedin.com/in/tomarp/" },
   { name: "Anna Laura Pisello", role: "Supervision, project administration and funding acquisition", orcid: "0000-0002-4527-6444" },
 ];
 
