@@ -60,7 +60,10 @@ export function stackSections(container) {
     if (!container.isConnected) { removeEventListener("scroll", schedule); removeEventListener("resize", onResize); observer.disconnect(); return; }
     sheets.forEach((sheet, i) => {
       const next = sheets[i + 1];
-      const p = next ? Math.min(1, Math.max(0, (innerHeight - (natural.get(next) - scrollY)) / innerHeight)) : 0;
+      // The covered sheet starts to recede once the next one has risen past 60% of the screen height, so text stays
+      // crisp while the next section only peeks in.
+      const start = innerHeight * 0.6;
+      const p = next ? Math.min(1, Math.max(0, (start - (natural.get(next) - scrollY)) / start)) : 0;
       const value = p.toFixed(3);
       if (sheet.style.getPropertyValue("--cover") !== value) sheet.style.setProperty("--cover", value);
     });
