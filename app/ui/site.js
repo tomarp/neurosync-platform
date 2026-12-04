@@ -39,7 +39,8 @@ export function scrollToId(id, instant = false) {
 /**
  * Stacked sections: each direct child of `container` with class "sheet" stays in place once fully read, and the next
  * one slides over it; the covered sheet recedes slightly (CSS reads --cover, 0 to 1). Sheets taller than the screen
- * scroll to their end first: their sticky top is the screen height minus their own height.
+ * scroll to their end first: their sticky top is the screen height minus their own height. Sheets with
+ * data-stack="fit" scroll normally when they are taller than the screen.
  */
 export function stackSections(container) {
   const sheets = [...container.children].filter((n) => n.classList.contains("sheet"));
@@ -49,7 +50,11 @@ export function stackSections(container) {
     for (const child of container.children) {
       if (child.classList.contains("sheet")) {
         natural.set(child, y);
-        child.style.top = `${Math.min(0, innerHeight - child.offsetHeight)}px`;
+        // A sheet marked data-stack="fit" (a form, say) only stays in place when it fits the screen, so the next
+        // sheet can never cover part of it.
+        const flow = child.dataset.stack === "fit" && child.offsetHeight > innerHeight;
+        child.classList.toggle("sheet--flow", flow);
+        child.style.top = flow ? "" : `${Math.min(0, innerHeight - child.offsetHeight)}px`;
       }
       y += child.offsetHeight;
     }
