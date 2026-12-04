@@ -31,17 +31,21 @@ export const LINKS = {
 
 export const OUTPUTS = [
   { kind: "Protocol", title: "NEUROSYNC protocol: Multimodal auditory stimulation under chromatic ambient lighting",
-    where: "protocols.io", id: "10.17504/protocols.io.rm7vz4e52lx1/v1", href: LINKS.protocol,
-    note: "The procedure as conducted, with equipment and lighting measurements." },
+    where: "protocols.io", id: "10.17504/protocols.io.rm7vz4e52lx1/v1", href: LINKS.protocol, action: "Read the protocol",
+    note: "The procedure as conducted, with equipment and lighting measurements.",
+    cite: "Tomar, P., & Pisello, A. L. (2026). NEUROSYNC protocol: Multimodal auditory stimulation under chromatic ambient lighting. protocols.io. https://doi.org/10.17504/protocols.io.rm7vz4e52lx1/v1" },
   { kind: "Dataset", title: "NEUROSYNC Multimodal Study Dataset (Non-Video Cohort)",
-    where: "Zenodo · restricted access", id: "10.5281/zenodo.20733804", href: LINKS.dataset,
-    note: "EEG, wrist physiology, questionnaires and timing for all 40 sessions; access on request." },
+    where: "Zenodo · restricted access", id: "10.5281/zenodo.20733804", href: LINKS.dataset, action: "Request access",
+    note: "EEG, wrist physiology, questionnaires and timing for all 40 sessions; access on request.",
+    cite: "Tomar, P., & Pisello, A. L. (2026). NEUROSYNC Multimodal Study Dataset: Controlled Human-Building Interaction under Chromatic Lighting (Non-Video Cohort) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.20733804" },
   { kind: "Software", title: "NEUROSYNC experiment platform",
-    where: "Zenodo · GitHub · MIT", id: "10.5281/zenodo.19356073", href: LINKS.software,
-    note: "This website's platform. Version 1.0.0 archives the version used for data collection." },
+    where: "Zenodo · GitHub · MIT", id: "10.5281/zenodo.19356073", href: LINKS.software, action: "View the archive",
+    note: "The platform on this website. Version 1.0.0 archives the version used for data collection.",
+    cite: "Tomar, P. (2026). NEUROSYNC experiment platform: multisensory experiments in the browser [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.19356073" },
   { kind: "Code and results", title: "NEUROSYNC project repository",
-    where: "GitHub · MIT / CC BY 4.0", id: "github.com/tomarp/neurosync-project", href: LINKS.project,
-    note: "Processing and analysis code, aggregate results and figures of every study." },
+    where: "GitHub · MIT / CC BY 4.0", id: "github.com/tomarp/neurosync-project", href: LINKS.project, action: "Open on GitHub",
+    note: "Processing and analysis code, aggregate results and figures of every study.",
+    cite: "Tomar, P., & Pisello, A. L. (2026). NEUROSYNC project: analysis code and public research outputs (Version 1.0.0) [Computer software]. GitHub. https://github.com/tomarp/neurosync-project" },
 ];
 
 export const STUDIES = [
@@ -64,13 +68,6 @@ export const PARTNERS = [
 
 export const FUNDING = "This project has received funding from the European Union's Horizon Europe research and innovation programme "
   + "under the Marie Skłodowska-Curie grant agreement No 101073357 (MuSIC).";
-
-export const CITATIONS = [
-  { label: "Dataset", text: "Tomar, P., & Pisello, A. L. (2026). NEUROSYNC Multimodal Study Dataset: Controlled Human-Building Interaction under Chromatic Lighting (Non-Video Cohort) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.20733804" },
-  { label: "Protocol", text: "Tomar, P., & Pisello, A. L. (2026). NEUROSYNC protocol: Multimodal auditory stimulation under chromatic ambient lighting. protocols.io. https://doi.org/10.17504/protocols.io.rm7vz4e52lx1/v1" },
-  { label: "Platform", text: "Tomar, P. (2026). NEUROSYNC experiment platform: multisensory experiments in the browser [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.19356073" },
-];
-
 export const STATS = [
   { value: "40", label: "participants, one session each" },
   { value: "2", label: "ambient lighting conditions" },
@@ -125,20 +122,4 @@ export const PRINCIPLES = [
   { title: "Quality control first", text: "Each stream carries coverage and quality flags. Invalid recordings are kept for provenance and excluded from analysis." },
   { title: "Claims the design supports", text: "Task, frequency and order are coupled, so no isolated frequency effect is claimed; phase and condition structure is removed before associations are tested." },
   { title: "An open chain to every number", text: "Processing and analysis code are public, and one command per study reruns its analysis from the dataset to its results." },
-];
-
-export const FEATURES = [
-  { title: "Protocols as files", text: "Stages, timings, stimuli and surveys live in one JSON file. Change the study without changing code." },
-  { title: "Built-in questionnaires", text: "Labelled scales, choices and validation, stored with the session instead of an external form." },
-  { title: "Timestamped event log", text: "Every stage, trial, stimulus, response and operator action, with UTC and monotonic time." },
-  { title: "Operator controls", text: "Pause, resume, skip, note or abort from a hidden panel; every action is logged." },
-  { title: "Private and offline", text: "No server and no tracking. Data stay in the browser until exported; the app works offline after the first visit." },
-  { title: "Open and tested", text: "MIT licence, archived on Zenodo, with unit tests and an end-to-end browser test of a full session." },
-];
-
-export const STEPS = [
-  { title: "Load a protocol", text: "The NEUROSYNC 2025 protocol is built in. Use ?protocol= to load your own file." },
-  { title: "Set up the session", text: "Participant ID, condition, automatic time-of-day stratum and a readiness checklist." },
-  { title: "Run it", text: "Full screen, with timers, audio and image tasks and surveys. Ctrl+Shift+O opens the operator panel." },
-  { title: "Export", text: "session.json plus events, trials and surveys as CSV, ready to align with your other recordings." },
 ];

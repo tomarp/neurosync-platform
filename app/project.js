@@ -1,10 +1,14 @@
 // Project page: the landing page of neurosync.ptomar.com.
 
 import { el } from "./ui/dom.js";
-import { arrow, ext, liveMark, productMock, scrollToId, svg } from "./ui/site.js";
-import { AUTHOR, CITATIONS, LIGHTING, LINKS, OUTPUTS, PEOPLE, PHASES, PRINCIPLES, PROJECT_FULL, STATS, STREAMS, STUDIES } from "./info.js";
+import { arrow, copyButton, ext, liveMark, productMock, scrollToId, svg } from "./ui/site.js";
+import { AUTHOR, LIGHTING, LINKS, OUTPUTS, PEOPLE, PHASES, PRINCIPLES, PROJECT_FULL, STATS, STREAMS, STUDIES } from "./info.js";
 
-export const PROJECT_SECTIONS = [["study", "Study"], ["session", "Session"], ["data", "Data"], ["outputs", "Outputs"], ["team", "Team"]];
+/** Sections of the project page, in order; the section tracker follows this list. */
+export const PROJECT_SECTIONS = [
+  ["top", "Overview"], ["resources", "Outputs"], ["publications", "Publications"], ["study", "Question"], ["session", "Session"],
+  ["data", "Data streams"], ["platform", "Platform"], ["method", "Method"], ["team", "Team & contact"],
+];
 
 const head = (kicker, title, lead) => el("div", { class: "s-head rv" },
   el("p", { class: "eyebrow mono" }, kicker), el("h2", { class: "h2" }, title), lead ? el("p", { class: "s-lead" }, lead) : null);
@@ -84,9 +88,26 @@ function sessionExplorer() {
     detail);
 }
 
+const external = () => svg("svg", { viewBox: "0 0 16 16", "aria-hidden": "true", class: "ic" },
+  svg("path", { d: "M6 3.5H3.5v9h9V10M9 3h4v4M13 3L7.5 8.5", fill: "none", stroke: "currentColor", "stroke-width": 1.5, "stroke-linecap": "round", "stroke-linejoin": "round" }));
+
+/** One open research output: what it is, where it lives, and a ready-made citation. */
+function outputCard(o) {
+  return el("article", { class: "card output rv" },
+    el("p", { class: "eyebrow mono" }, o.kind),
+    el("h3", { class: "h3" }, o.title),
+    el("p", {}, o.note),
+    el("p", { class: "card__id mono" }, `${o.where} · ${o.id}`),
+    ext(o.href, [el("span", {}, o.action), external()], { class: "btn btn--line btn--sm output__go" }),
+    el("div", { class: "cite-box" },
+      el("div", { class: "cite-box__top" }, el("span", { class: "mono" }, "How to cite"), copyButton(o.cite, `citation for the ${o.kind.toLowerCase()}`)),
+      el("p", {}, o.cite)));
+}
+
 export function projectPage() {
+  const quick = (node) => el("li", {}, node);
   return el("main", { class: "site site--project" },
-    el("section", { class: "hero hero--full" },
+    el("section", { class: "hero hero--full", id: "top" },
       el("div", { class: "hero__glow", "aria-hidden": "true" }),
       el("div", { class: "hero__in wrap" },
         el("div", { class: "hero__mark" }, liveMark(176)),
@@ -96,12 +117,33 @@ export function projectPage() {
           "red or blue ambient light, and EEG, wrist physiology, video and questionnaires aligned on one session timeline."),
         el("div", { class: "cta-row" },
           el("button", { type: "button", class: "btn btn--solid", onclick: () => scrollToId("study") }, "Explore the study", arrow()),
-          el("a", { class: "btn btn--line", href: "#/platform" }, "Open the platform", arrow()))),
+          el("a", { class: "btn btn--line", href: "#/platform" }, "Open the platform", arrow())),
+        el("nav", { class: "quick", "aria-label": "Quick access" },
+          el("span", { class: "quick__label mono" }, "Quick access"),
+          el("ul", {},
+            quick(ext(LINKS.protocol, [el("span", {}, "Protocol"), external()])),
+            quick(ext(LINKS.dataset, [el("span", {}, "Dataset"), external()])),
+            quick(el("button", { type: "button", onclick: () => scrollToId("publications") }, "Publications")),
+            quick(ext(LINKS.project, [el("span", {}, "Code"), external()])),
+            quick(el("button", { type: "button", onclick: () => scrollToId("resources") }, "How to cite"))))),
       el("div", { class: "hero__foot wrap mono" },
         el("span", {}, "University of Perugia · NEXT.ROOM · 2025"), el("span", { class: "scroll-cue" }, "Scroll"))),
 
     el("section", { class: "stats" }, el("div", { class: "wrap stats__in" },
       STATS.map((s) => el("div", { class: "stat rv" }, el("span", { class: "stat__v" }, s.value), el("span", { class: "stat__l" }, s.label))))),
+
+    el("section", { class: "section", id: "resources" }, el("div", { class: "wrap" },
+      head("Open research outputs", "Protocol, data, software and code",
+        "Everything needed to understand, reuse or repeat the study is published with a persistent identifier. Each card carries its citation."),
+      el("div", { class: "grid grid--2" }, OUTPUTS.map(outputCard)))),
+
+    el("section", { class: "section section--band", id: "publications" }, el("div", { class: "wrap" },
+      head("Publications", "Studies from NEUROSYNC", "Each study is analysed from the published dataset; its code and results are in the project repository."),
+      el("ul", { class: "studies rv" }, STUDIES.map((s) => el("li", {},
+        el("span", { class: `status status--${s.status.toLowerCase().replace(/\s+/g, "-")} mono` }, s.status),
+        el("div", {}, el("strong", {}, s.title), el("span", { class: "muted" }, s.venue))))),
+      el("p", { class: "fine rv" }, "Links to the articles are added here as they are published. Study code and results: ",
+        ext(`${LINKS.project}/tree/main/studies`, "neurosync-project/studies"), "."))),
 
     el("section", { class: "section", id: "study" }, el("div", { class: "wrap" },
       head("The question", "Buildings act on every sense at once. Most experiments measure one sense, with one signal.",
@@ -125,64 +167,46 @@ export function projectPage() {
         signal(s.id), el("p", { class: "eyebrow mono" }, s.device), el("h3", { class: "h3" }, s.name), el("p", {}, s.detail)))),
       el("p", { class: "fine mono rv" }, "Signals above are illustrative, not participant data."))),
 
-    el("section", { class: "section section--band" }, el("div", { class: "wrap split" },
+    el("section", { class: "section section--band", id: "platform" }, el("div", { class: "wrap split" },
       el("div", { class: "rv" },
         el("p", { class: "eyebrow mono" }, "The software"),
         el("h2", { class: "h2" }, "Meet the NEUROSYNC experiment platform"),
         el("p", { class: "s-lead" }, "The browser application that ran the study, rebuilt as open software: protocol files, built-in questionnaires, ",
           "operator controls and a timestamped record of every session, exported as JSON and CSV. No installation, no server."),
         el("div", { class: "cta-row" },
-          el("a", { class: "btn btn--solid", href: "#/platform" }, "Explore the platform", arrow()),
-          ext(LINKS.source, el("span", {}, "Source code"), { class: "btn btn--line" }))),
+          el("a", { class: "btn btn--solid", href: "#/platform" }, "Open the platform", arrow()),
+          ext(LINKS.source, [el("span", {}, "Source code"), external()], { class: "btn btn--line" }))),
       el("div", { class: "rv" }, productMock()))),
 
-    el("section", { class: "section", id: "outputs" }, el("div", { class: "wrap" },
-      head("Open research outputs", "Protocol, data, software and code",
-        "Everything needed to understand, reuse or repeat the study is published with a persistent identifier."),
-      el("div", { class: "grid grid--2" }, OUTPUTS.map((o) => el("a", { class: "card card--link rv", href: o.href, target: "_blank", rel: "noopener" },
-        el("p", { class: "eyebrow mono" }, o.kind), el("h3", { class: "h3" }, o.title), el("p", {}, o.note),
-        el("p", { class: "card__id mono" }, `${o.where} · ${o.id}`), el("span", { class: "card__go" }, arrow())))),
-      el("div", { class: "studies rv" },
-        el("h3", { class: "h3" }, "Studies"),
-        el("ul", {}, STUDIES.map((s) => el("li", {},
-          el("span", { class: `status status--${s.status.toLowerCase().replace(/\s+/g, "-")} mono` }, s.status),
-          el("div", {}, el("strong", {}, s.title), el("span", { class: "muted" }, s.venue)))))))),
-
-    el("section", { class: "section section--band" }, el("div", { class: "wrap" },
+    el("section", { class: "section", id: "method" }, el("div", { class: "wrap" },
       head("Method", "Why the evidence holds up"),
       el("ol", { class: "principles" }, PRINCIPLES.map((p, i) => el("li", { class: "rv" },
         el("span", { class: "flow__n mono" }, String(i + 1).padStart(2, "0")), el("h3", { class: "h3" }, p.title), el("p", {}, p.text)))))),
 
-    el("section", { class: "section", id: "team" }, el("div", { class: "wrap" },
-      head("People and affiliation", "Who is behind NEUROSYNC"),
+    el("section", { class: "section section--band", id: "team" }, el("div", { class: "wrap" },
+      head("Team and contact", "Who is behind NEUROSYNC"),
       el("div", { class: "grid grid--3" },
         PEOPLE.map((p) => el("article", { class: "card person rv" },
           el("div", { class: "avatar" }, initials(p.name)),
-          el("h3", { class: "h3" }, p.name), el("p", {}, p.role), el("p", { class: "muted small" }, AUTHOR.affiliation),
+          el("h3", { class: "h3" }, p.name), el("p", {}, p.role),
           ext(`https://orcid.org/${p.orcid}`, `ORCID ${p.orcid}`, { class: "mono small" }))),
-        el("article", { class: "card rv" },
-          el("p", { class: "eyebrow mono" }, "Context"),
-          el("p", {}, "NEUROSYNC is part of the doctoral research of Puneet Tomar in the ", ext(LINKS.music, "MuSIC"),
-            " Marie Skłodowska-Curie doctoral network on multi-sensory solutions for human-building resilience."),
-          el("p", { class: "muted small" }, "Approved by the University of Perugia Ethical Board (Protocol 11/2024). All participants gave informed consent."))),
-      el("div", { class: "cite rv" },
-        el("h3", { class: "h3" }, "How to cite"),
-        CITATIONS.map((c) => el("div", { class: "cite__row" },
-          el("span", { class: "eyebrow mono" }, c.label), el("p", {}, c.text),
-          el("button", { class: "btn btn--line btn--sm", type: "button", onclick: (e) => copy(c.text, e.currentTarget) }, "Copy")))))),
-
-    el("section", { class: "closing" }, el("div", { class: "wrap closing__in rv" },
-      el("h2", { class: "h2" }, "Run the protocol. Reuse the data. Build on the code."),
-      el("div", { class: "cta-row cta-row--center" },
-        el("a", { class: "btn btn--solid", href: "#/platform" }, "Open the platform", arrow()),
-        ext(LINKS.dataset, el("span", {}, "Request the dataset"), { class: "btn btn--line" }),
-        ext(LINKS.project, el("span", {}, "Code and results"), { class: "btn btn--line" })))));
+        el("article", { class: "card person rv" },
+          el("p", { class: "eyebrow mono" }, "Affiliation"),
+          el("h3", { class: "h3" }, "University of Perugia"),
+          el("p", {}, "Environmental Applied Physics Lab at CIRIAF, Department of Engineering, Perugia, Italy."),
+          el("p", { class: "muted small" }, "Part of the doctoral research of Puneet Tomar in the ", ext(LINKS.music, "MuSIC"),
+            " Marie Skłodowska-Curie doctoral network on multi-sensory solutions for human-building resilience. ",
+            "Approved by the University of Perugia Ethical Board (Protocol 11/2024); all participants gave informed consent."))),
+      el("div", { class: "contact rv" },
+        el("div", {},
+          el("p", { class: "eyebrow mono" }, "Contact"),
+          el("h3", { class: "h3" }, "Questions about the study, the dataset or the platform?"),
+          el("p", { class: "muted" }, `Write to ${AUTHOR.name}, ${AUTHOR.affiliation}.`)),
+        el("div", { class: "contact__links" },
+          el("a", { class: "btn btn--solid", href: `mailto:${AUTHOR.email}` }, AUTHOR.email),
+          el("div", { class: "contact__row" },
+            ext(`https://orcid.org/${AUTHOR.orcid}`, "ORCID"), ext(AUTHOR.github, "GitHub"), ext(AUTHOR.linkedin, "LinkedIn")))))));
 }
 
 const initials = (name) => { const w = name.split(" "); return `${w[0][0]}${w.at(-1)[0]}`; };
 
-function copy(text, button) {
-  navigator.clipboard?.writeText(text).then(() => {
-    const label = button.textContent; button.textContent = "Copied"; setTimeout(() => { button.textContent = label; }, 1500);
-  }).catch(() => {});
-}

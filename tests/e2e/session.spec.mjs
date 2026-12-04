@@ -99,6 +99,8 @@ test("an unfinished session can be resumed after a reload", async ({ page }) => 
 
 test("the project page is the landing page and the header toggles between project and platform", async ({ page }) => {
   await page.goto("/");
+  // The header holds only the two page buttons.
+  await expect(page.locator(".nav a, .nav button")).toHaveCount(2);
   await expect(page.locator(".page-toggle__item.is-active")).toHaveText("Project");
   await expect(page.getByRole("heading", { name: "One visit, seven steps, one fixed order" })).toBeVisible();
   // Session explorer: lighting switch and phase details.
@@ -118,8 +120,38 @@ test("the project page is the landing page and the header toggles between projec
   await expect(page.locator(".page-toggle__item.is-active")).toHaveText("Project");
 });
 
+test("output cards carry a citation that copies to the clipboard", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/");
+  await expect(page.locator(".output .cite-box")).toHaveCount(4);
+  await page.getByRole("button", { name: "Copy citation for the dataset" }).click();
+  await expect(page.locator(".output .copy.is-done")).toHaveCount(1);
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toContain("https://doi.org/10.5281/zenodo.20733804");
+});
+
+test("the section tracker follows the reader", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await expect(page.locator(".tracker__item")).toHaveCount(9);
+  await page.locator(".tracker").getByRole("button", { name: /Session/ }).click();
+  await expect(page.locator('.tracker__item[aria-current="location"]')).toContainText("Session");
+  // Deep link from the footer opens the team section.
+  await page.goto("/#/project/team");
+  await expect(page.locator('.tracker__item[aria-current="location"]')).toContainText("Team");
+  // Phones: a floating pill with a section menu.
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/");
+  await page.evaluate(() => document.getElementById("publications").scrollIntoView());
+  await expect(page.locator(".pill__label")).toHaveText("Publications");
+  await page.locator(".pill__btn").click();
+  await page.locator(".pill__menu").getByRole("button", { name: /Method/ }).click();
+  await expect(page.locator(".pill__label")).toHaveText("Method");
+  await expect(page.locator(".pill__menu")).toBeHidden();
+});
+
 test("page screenshots for review", async ({ page }) => {
-  for (const [name, url, width] of [["project-desktop", "/", 1280], ["platform-desktop", "/#/platform", 1280], ["project-mobile", "/", 390], ["platform-mobile", "/#/platform", 390]]) {
+  for (const [name, url, width] of [["project-desktop", "/", 1440], ["platform-desktop", "/#/platform", 1440], ["project-mobile", "/", 390], ["platform-mobile", "/#/platform", 390]]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(url);
     await page.locator(".site-footer").waitFor();
@@ -128,4 +160,13 @@ test("page screenshots for review", async ({ page }) => {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow, `${name} is wider than the screen`).toBeLessThanOrEqual(0);
   }
+  // The tracker in use: the rail on a wide screen, the open section menu on a phone.
+  await page.setViewportSize({ width: 1680, height: 950 });
+  await page.goto("/#/project/session");
+  await page.locator(".tracker").hover();
+  await page.screenshot({ path: "screenshots/tracker-desktop.png" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/#/project/data");
+  await page.locator(".pill__btn").click();
+  await page.screenshot({ path: "screenshots/tracker-mobile.png" });
 });

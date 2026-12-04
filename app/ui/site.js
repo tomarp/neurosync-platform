@@ -63,19 +63,122 @@ export function liveMark(size = 220) {
     svg("circle", { cx: c, cy: c, r: 6, fill: "#fff" }));
 }
 
-/** Floating navigation bar. `page` is "project" or "platform"; `sections` are [id, label] on the current page. */
-export function siteNav(page, sections, cta) {
+/** Floating header: the NEUROSYNC name and the Project | Platform toggle, nothing else. */
+export function siteNav(page) {
   const tab = (id, label) => el("a", {
     class: `page-toggle__item${page === id ? " is-active" : ""}`, href: `#/${id}`, "aria-current": page === id ? "page" : null,
   }, label);
   return el("header", { class: "nav" },
-    el("a", { class: "nav__brand", href: "#/project", "aria-label": "NEUROSYNC project home" },
+    el("span", { class: "nav__brand" },
       el("img", { src: "visuals/logo/neurosync-mark.svg", alt: "", width: 28, height: 28 }),
       el("span", { class: "nav__word" }, "NEURO", el("b", {}, "SYNC"))),
-    el("nav", { class: "nav__links", "aria-label": "On this page" },
-      sections.map(([id, label]) => el("button", { type: "button", class: "nav__link", onclick: () => scrollToId(id) }, label))),
-    el("nav", { class: "page-toggle", "aria-label": "Site sections" }, tab("project", "Project"), tab("platform", "Platform")),
-    cta ?? null);
+    el("nav", { class: "page-toggle", "aria-label": "Site pages" }, tab("project", "Project"), tab("platform", "Platform")));
+}
+
+/** Link to a section of the project page; scrolls in place when the project page is already open. */
+export function projectLink(section, label, attrs = {}) {
+  return el("a", {
+    href: `#/project/${section}`, ...attrs,
+    onclick: (e) => { if (document.getElementById(section)) { e.preventDefault(); scrollToId(section); } },
+  }, label);
+}
+
+/**
+ * Section tracker. On wide screens: a rail in the left margin with one marker per section; the marker of the section in
+ * view is lit and its connector fills as the section is read. On narrow screens: a floating pill at the bottom with the
+ * current section and a ring showing progress through the page; tapping it lists all sections.
+ * `sections` are [id, label] pairs in page order. Listeners remove themselves when the tracker leaves the page.
+ */
+export function sectionTracker(sections) {
+  const items = sections.map(([id, label], i) => {
+    const fill = el("span", { class: "tracker__fill" });
+    const button = el("button", { type: "button", class: "tracker__item", onclick: () => scrollToId(id) },
+      el("span", { class: "tracker__dot" }), el("span", { class: "tracker__n mono" }, String(i + 1).padStart(2, "0")),
+      el("span", { class: "tracker__label" }, label));
+    return { id, label, button, fill, li: el("li", {}, button, i < sections.length - 1 ? el("span", { class: "tracker__line" }, fill) : null) };
+  });
+  const rail = el("nav", { class: "tracker", "aria-label": "Sections on this page" }, el("ol", {}, items.map((it) => it.li)));
+
+  const ring = svg("circle", { cx: 18, cy: 18, r: 15, pathLength: 100, class: "pill__ring-on" });
+  const pillN = el("span", { class: "pill__n mono" });
+  const pillLabel = el("span", { class: "pill__label" });
+  const menu = el("ol", { class: "pill__menu", id: "tracker-menu", hidden: true }, items.map((it, i) => el("li", {},
+    el("button", { type: "button", dataset: { i }, onclick: () => { close(); scrollToId(it.id); } },
+      el("span", { class: "mono" }, String(i + 1).padStart(2, "0")), it.label))));
+  const toggle = el("button", { type: "button", class: "pill__btn", "aria-expanded": "false", "aria-controls": "tracker-menu",
+    onclick: () => (menu.hidden ? open() : close()) },
+  svg("svg", { viewBox: "0 0 36 36", class: "pill__ring", "aria-hidden": "true" }, svg("circle", { cx: 18, cy: 18, r: 15, class: "pill__ring-bg" }), ring),
+  pillN, pillLabel, svg("svg", { viewBox: "0 0 16 16", class: "pill__chev", "aria-hidden": "true" },
+    svg("path", { d: "M4 10l4-4 4 4", fill: "none", stroke: "currentColor", "stroke-width": 1.6, "stroke-linecap": "round", "stroke-linejoin": "round" })));
+  const pill = el("div", { class: "pill" }, menu, toggle);
+  function open() { menu.hidden = false; toggle.setAttribute("aria-expanded", "true"); pill.classList.add("is-open"); }
+  function close() { menu.hidden = true; toggle.setAttribute("aria-expanded", "false"); pill.classList.remove("is-open"); }
+
+  const root = el("div", { class: "tracking" }, rail, pill);
+  let frame = 0; let last = -1;
+  function update() {
+    frame = 0;
+    if (!root.isConnected) { removeEventListener("scroll", schedule); removeEventListener("resize", schedule); return; }
+    const line = innerHeight * 0.35;
+    const boxes = items.map((it) => document.getElementById(it.id)?.getBoundingClientRect());
+    let active = 0;
+    boxes.forEach((b, i) => { if (b && b.top <= line) active = i; });
+    items.forEach((it, i) => {
+      const b = boxes[i];
+      const p = i < active ? 1 : i > active || !b ? 0 : Math.min(1, Math.max(0, (line - b.top) / Math.max(1, b.height)));
+      it.fill.style.transform = `scaleY(${p})`;
+      it.button.classList.toggle("is-done", i < active);
+    });
+    if (active !== last) {
+      last = active;
+      items.forEach((it, i) => {
+        const on = i === active;
+        it.button.classList.toggle("is-on", on);
+        if (on) it.button.setAttribute("aria-current", "location"); else it.button.removeAttribute("aria-current");
+      });
+      menu.querySelectorAll("button").forEach((b) => b.classList.toggle("is-on", Number(b.dataset.i) === active));
+      pillN.textContent = `${String(active + 1).padStart(2, "0")}/${String(items.length).padStart(2, "0")}`;
+      pillLabel.textContent = items[active].label;
+      root.dataset.active = items[active].id;
+    }
+    const max = document.documentElement.scrollHeight - innerHeight;
+    ring.style.strokeDashoffset = String(100 - 100 * (max > 0 ? Math.min(1, scrollY / max) : 1));
+    root.classList.toggle("is-past-hero", scrollY > innerHeight * 0.5);
+  }
+  function schedule() { if (!frame) frame = requestAnimationFrame(update); }
+  addEventListener("scroll", schedule, { passive: true });
+  addEventListener("resize", schedule);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+  requestAnimationFrame(update);
+  return root;
+}
+
+const copyIcon = () => svg("svg", { viewBox: "0 0 16 16", "aria-hidden": "true", class: "ic copy__icon" },
+  svg("rect", { x: 5.5, y: 5.5, width: 8, height: 8, rx: 1.6, fill: "none", stroke: "currentColor", "stroke-width": 1.4 }),
+  svg("path", { d: "M10.5 3.5V3a1.5 1.5 0 0 0-1.5-1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h.5", fill: "none", stroke: "currentColor", "stroke-width": 1.4 }));
+const checkIcon = () => svg("svg", { viewBox: "0 0 16 16", "aria-hidden": "true", class: "ic copy__check" },
+  svg("path", { d: "M3 8.5l3.2 3L13 4.5", fill: "none", stroke: "currentColor", "stroke-width": 1.8, "stroke-linecap": "round", "stroke-linejoin": "round" }));
+
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch { /* fall back below */ }
+  const area = el("textarea", { readonly: true, style: "position:fixed;opacity:0" }); area.value = text;
+  document.body.append(area); area.select();
+  let ok = false; try { ok = document.execCommand("copy"); } catch { ok = false; }
+  area.remove(); return ok;
+}
+
+/** Icon button that copies `text` to the clipboard and confirms. */
+export function copyButton(text, what) {
+  const msg = el("span", { class: "copy__msg", role: "status" });
+  const button = el("button", { type: "button", class: "copy", title: "Copy to clipboard", "aria-label": `Copy ${what}` }, copyIcon(), checkIcon(), msg);
+  let timer = 0;
+  button.addEventListener("click", async () => {
+    const ok = await copyText(text);
+    button.classList.toggle("is-done", ok);
+    msg.textContent = ok ? "Copied" : "Select and copy";
+    clearTimeout(timer); timer = setTimeout(() => { button.classList.remove("is-done"); msg.textContent = ""; }, 1800);
+  });
+  return button;
 }
 
 /** Row of partner and funder logos, each centred in an identical frame. */
@@ -117,8 +220,16 @@ export function revealOnScroll(root) {
   items.forEach((n) => io.observe(n));
 }
 
-export function siteFooter(version) {
+/** Site footer. The compact form (platform page) keeps the funding acknowledgement and drops the link columns. */
+export function siteFooter(version, { compact = false } = {}) {
   const col = (title, ...items) => el("div", { class: "f-col" }, el("h4", { class: "mono" }, title), el("ul", {}, items.map((i) => el("li", {}, i))));
+  const bottom = el("div", { class: "f-bottom mono" },
+    el("span", {}, `© 2026 ${AUTHOR.name} · University of Perugia · Platform v${version} · MIT licence`),
+    el("span", {}, "No tracking. Session data stay in your browser."));
+  if (compact) {
+    return el("footer", { class: "site-footer site-footer--compact" }, el("div", { class: "wrap" },
+      el("div", { class: "f-compact" }, partnerLogos(), el("p", { class: "f-funding" }, FUNDING)), bottom));
+  }
   return el("footer", { class: "site-footer" },
     el("div", { class: "wrap" },
       el("div", { class: "f-partners" },
@@ -127,15 +238,12 @@ export function siteFooter(version) {
       el("div", { class: "f-grid" },
         el("div", { class: "f-brand" },
           el("img", { src: "visuals/logo/neurosync-logo-dark.svg", alt: `NEUROSYNC: ${PROJECT_FULL}`, class: "f-logo" }),
-          el("p", {}, AUTHOR.affiliation),
-          el("p", {}, el("a", { href: `mailto:${AUTHOR.email}` }, AUTHOR.email))),
-        col("Project", el("a", { href: "#/project" }, "Overview"), ext(LINKS.protocol, "Protocol"), ext(LINKS.dataset, "Dataset"),
-          ext(LINKS.project, "Code and results")),
+          el("p", {}, AUTHOR.affiliation)),
+        col("Project", projectLink("top", "Overview"), ext(LINKS.protocol, "Protocol"), ext(LINKS.dataset, "Dataset"),
+          projectLink("publications", "Publications"), ext(LINKS.project, "Code and results")),
         col("Platform", el("a", { href: "#/platform" }, "Run a session"), ext(LINKS.source, "Source code"), ext(LINKS.software, "Zenodo archive"),
           ext(`${LINKS.source}/blob/main/docs/protocol-format.md`, "Protocol format")),
-        col("Contact", el("span", {}, AUTHOR.name), ext(`https://orcid.org/${AUTHOR.orcid}`, "ORCID"), ext(AUTHOR.github, "GitHub"),
-          ext(AUTHOR.linkedin, "LinkedIn"))),
-      el("div", { class: "f-bottom mono" },
-        el("span", {}, `© 2026 ${AUTHOR.name} · University of Perugia · Platform v${version} · MIT licence`),
-        el("span", {}, "No tracking. Session data stay in your browser."))));
+        col("Contact", projectLink("team", "Team and affiliation"), el("a", { href: `mailto:${AUTHOR.email}` }, AUTHOR.email),
+          ext(`https://orcid.org/${AUTHOR.orcid}`, "ORCID"), ext(AUTHOR.github, "GitHub"), ext(AUTHOR.linkedin, "LinkedIn"))),
+      bottom));
 }
