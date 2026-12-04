@@ -95,6 +95,9 @@ test("an unfinished session can be resumed after a reload", async ({ page }) => 
   await page.goto("/?speed=0.01");
   const row = page.locator("table.sessions tr", { hasText: "P98_" });
   await expect(row).toContainText("unfinished");
+  // Recordings jumps to the list of recorded sessions.
+  await page.locator(".console__recordings").click();
+  await expect(page.locator("#saved-sessions")).toBeInViewport();
   // The console lists every unfinished session with its own Resume button.
   await expect(page.locator(".unfinished li", { hasText: "P98_" }).getByRole("button", { name: "Resume" })).toBeVisible();
   await row.getByRole("button", { name: "Resume" }).click();

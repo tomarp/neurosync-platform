@@ -67,7 +67,7 @@ function sessionsPanel(onResume, nStages) {
   if (sessions.length === 0) return null;
   const started = (iso) => (iso ? new Date(iso).toLocaleString(undefined, { dateStyle: "short", timeStyle: "short" }) : "");
   return el("section", { class: "panel", id: "saved-sessions" },
-    el("h2", {}, "Sessions in this browser"),
+    el("h2", {}, "Recorded sessions"),
     el("p", { class: "note" }, "Sessions stay here until you delete them. Export writes the session record and its event, trial and survey tables."),
     el("div", { class: "table-scroll" }, el("table", { class: "sessions" },
       el("thead", {}, el("tr", {}, ["Session", "Started", "Condition", "Mode", "Status", "Progress", "Events", ""].map((h) => el("th", {}, h)))),

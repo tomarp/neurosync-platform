@@ -68,7 +68,7 @@ function sessionsCard(sessions, nStages, onResume) {
   const unfinished = sessions.filter((s) => s.status === "running");
   const finished = sessions.length - unfinished.length;
   return el("div", { class: `stat-card${unfinished.length ? " stat-card--wide" : ""}` },
-    el("span", { class: "stat-card__lbl mono" }, "Sessions in this browser"),
+    el("span", { class: "stat-card__lbl mono" }, "Recorded sessions"),
     el("span", { class: "stat-card__big mono" }, String(sessions.length)),
     unfinished.length ? el("ul", { class: "unfinished" }, unfinished.map((s) => el("li", {},
       el("span", { class: "unfinished__id mono" }, s.sessionId),
@@ -108,8 +108,10 @@ export function consolePanel(version, form, { protocol, minutes, sessions, onRes
               el("span", {}, key("Ctrl"), key("Shift"), key("O"), " operator panel"),
               el("span", {}, key("1"), "–", key("3"), " answer a trial"),
               el("span", {}, key("Esc"), " leave full screen")))),
-        el("button", { type: "button", class: "console__details", onclick: () => scrollToId("details") },
-          "Protocol stages, operating notes and saved sessions", chevronDown())),
+        el("div", { class: "console__nav" },
+          el("button", { type: "button", class: "btn btn--line btn--sm console__recordings", disabled: sessions.length === 0,
+            onclick: () => scrollToId("saved-sessions") }, "Recordings", el("span", { class: "count mono" }, String(sessions.length))),
+          el("button", { type: "button", class: "btn btn--line btn--sm console__details", onclick: () => scrollToId("details") }, "Details", chevronDown()))),
       form));
 }
 
