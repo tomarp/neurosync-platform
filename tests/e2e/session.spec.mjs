@@ -51,6 +51,13 @@ test("a full study session is recorded and exportable", async ({ page }) => {
 
   await expect(page.getByRole("heading", { name: "Session complete" })).toBeVisible();
   await expect(page.locator("[data-file]")).toHaveCount(4);
+  // Back on the console, the finished session stays in the list and can still be exported.
+  await page.getByRole("button", { name: "Back to start" }).click();
+  const finished = page.locator("table.sessions tr", { hasText: "P99_" });
+  await expect(finished).toContainText("completed");
+  const download = page.waitForEvent("download");
+  await finished.getByRole("button", { name: "Export" }).click();
+  expect((await download).suggestedFilename()).toMatch(/^neurosync_P99_.*\.(json|csv)$/);
 
   const record = await page.evaluate(() => {
     const key = Object.keys(localStorage).find((k) => k.startsWith("neurosync:session:P99_"));
@@ -87,7 +94,9 @@ test("an unfinished session can be resumed after a reload", async ({ page }) => 
   await expect(page.getByRole("heading", { name: "Entry survey" })).toBeVisible();
   await page.goto("/?speed=0.01");
   const row = page.locator("table.sessions tr", { hasText: "P98_" });
-  await expect(row).toContainText("running");
+  await expect(row).toContainText("unfinished");
+  // The console lists every unfinished session with its own Resume button.
+  await expect(page.locator(".unfinished li", { hasText: "P98_" }).getByRole("button", { name: "Resume" })).toBeVisible();
   await row.getByRole("button", { name: "Resume" }).click();
   await expect(page.getByRole("heading", { name: "Entry survey" })).toBeVisible();
   const types = await page.evaluate(() => {
@@ -119,7 +128,7 @@ test("the project page is the landing page and the header toggles between projec
   await expect(page.locator(".page-toggle__item.is-active")).toHaveText("Platform");
   // Platform: the session console and the information about sessions are two stacked panels.
   await expect(page.locator("main > .sheet")).toHaveCount(2);
-  await page.locator("#console").getByRole("button", { name: "Details" }).click();
+  await page.locator(".console__details").click();
   await expect(page.getByRole("heading", { name: "Protocol and operating notes" })).toBeInViewport();
   await page.locator(".page-toggle").getByRole("link", { name: "Project" }).click();
   await expect(page.locator(".page-toggle__item.is-active")).toHaveText("Project");

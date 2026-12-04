@@ -479,6 +479,16 @@ body[data-light="blue"] .hero__glow { background: radial-gradient(55% 45% at 50%
 .strip__seg--timer { background: var(--signal); opacity: 0.75; }
 .strip__seg--trials { background: var(--signal-2); opacity: 0.85; }
 .strip__seg--survey { background: #ffb86b; opacity: 0.75; }
+.unfinished { list-style: none; margin: 0.2rem 0; padding: 0; display: grid; gap: 0.35rem; max-height: 9.5rem; overflow-y: auto; }
+.unfinished li { display: flex; align-items: center; gap: 0.8rem; padding: 0.35rem 0.5rem; border-radius: 9px; border: 1px solid rgba(255, 184, 107, 0.35); background: rgba(255, 184, 107, 0.06); }
+.unfinished__id { font-size: 0.8rem; color: var(--fog); overflow-wrap: anywhere; }
+.unfinished__at { font-size: 0.78rem; color: var(--fog-3); margin-right: auto; white-space: nowrap; }
+.link-btn { padding: 0; border: 0; background: none; font: inherit; color: var(--fog-2); text-decoration: underline; cursor: pointer; }
+.link-btn:hover { color: var(--fog); }
+.table-scroll { overflow-x: auto; }
+.pill-status { font-size: 0.75rem; padding: 0.1rem 0.5rem; border-radius: 999px; border: 1px solid var(--line-2); white-space: nowrap; }
+.pill-status--running { color: #ffb86b; border-color: rgba(255, 184, 107, 0.5); }
+.pill-status--completed { color: var(--signal-2); border-color: rgba(160, 255, 140, 0.45); }
 .keys { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; font-size: 0.84rem; color: var(--fog-2); }
 .keys kbd { margin-right: 0.15rem; }
 .console__details { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 1.1rem; padding: 0; border: 0; background: none; font: inherit;

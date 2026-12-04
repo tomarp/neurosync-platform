@@ -63,6 +63,22 @@ function clockCard(session) {
   return card;
 }
 
+/** Sessions stored in this browser: every unfinished one with its own Resume, and how many finished ones can be exported. */
+function sessionsCard(sessions, nStages, onResume) {
+  const unfinished = sessions.filter((s) => s.status === "running");
+  const finished = sessions.length - unfinished.length;
+  return el("div", { class: `stat-card${unfinished.length ? " stat-card--wide" : ""}` },
+    el("span", { class: "stat-card__lbl mono" }, "Sessions in this browser"),
+    el("span", { class: "stat-card__big mono" }, String(sessions.length)),
+    unfinished.length ? el("ul", { class: "unfinished" }, unfinished.map((s) => el("li", {},
+      el("span", { class: "unfinished__id mono" }, s.sessionId),
+      el("span", { class: "unfinished__at" }, `stage ${s.stageIndex + 1} of ${nStages}`),
+      el("button", { type: "button", class: "stat-card__action", onclick: () => onResume(s.sessionId) }, "Resume")))) : null,
+    el("span", { class: "stat-card__sub" },
+      sessions.length === 0 ? "None recorded yet" : `${unfinished.length} unfinished · ${finished} finished, `,
+      sessions.length ? el("button", { type: "button", class: "link-btn", onclick: () => scrollToId("saved-sessions") }, "export from the list") : null));
+}
+
 /** First panel: a status board for the operator beside the setup form. */
 export function consolePanel(version, form, { protocol, minutes, sessions, onResume }) {
   const stages = protocol.stages.filter((s) => s.type !== "end");
@@ -78,13 +94,7 @@ export function consolePanel(version, form, { protocol, minutes, sessions, onRes
           "Stages run in a fixed order and every event is timestamped."),
         el("div", { class: "board" },
           clockCard(protocol.session),
-          el("div", { class: "stat-card" },
-            el("span", { class: "stat-card__lbl mono" }, "Sessions in this browser"),
-            el("span", { class: "stat-card__big mono" }, String(sessions.length)),
-            unfinished.length
-              ? el("button", { type: "button", class: "stat-card__action", onclick: () => onResume(unfinished[0].sessionId) },
-                `Resume ${unfinished[0].sessionId}`)
-              : el("span", { class: "stat-card__sub" }, sessions.length ? "All finished · export below" : "None recorded yet")),
+          sessionsCard(sessions, stages.length + 1, onResume),
           el("div", { class: "stat-card stat-card--wide" },
             el("span", { class: "stat-card__lbl mono" }, "Protocol"),
             el("span", { class: "stat-card__title" }, protocol.title),

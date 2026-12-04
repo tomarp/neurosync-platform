@@ -59,15 +59,22 @@ const topbar = () => siteNav("platform");
 const shell = (...children) => el("main", { class: "site site--platform" }, el("div", { class: "wrap wrap--top" }, children));
 const platformFooter = () => siteFooter(APP.version, { compact: true });
 
-function sessionsPanel(onResume) {
+const STATUS = { running: "unfinished", completed: "completed", aborted: "aborted" };
+
+/** Every session stored in this browser. Each one can be exported; unfinished ones can also be resumed. */
+function sessionsPanel(onResume, nStages) {
   const sessions = store.list();
   if (sessions.length === 0) return null;
-  return el("section", { class: "panel" },
+  const started = (iso) => (iso ? new Date(iso).toLocaleString(undefined, { dateStyle: "short", timeStyle: "short" }) : "");
+  return el("section", { class: "panel", id: "saved-sessions" },
     el("h2", {}, "Sessions in this browser"),
-    el("table", { class: "sessions" },
-      el("thead", {}, el("tr", {}, ["Session", "Condition", "Mode", "Status", "Events", ""].map((h) => el("th", {}, h)))),
-      el("tbody", {}, sessions.map((s) => el("tr", {},
-        el("td", {}, s.sessionId), el("td", {}, s.condition), el("td", {}, s.mode), el("td", {}, s.status), el("td", {}, String(s.nEvents)),
+    el("p", { class: "note" }, "Sessions stay here until you delete them. Export writes the session record and its event, trial and survey tables."),
+    el("div", { class: "table-scroll" }, el("table", { class: "sessions" },
+      el("thead", {}, el("tr", {}, ["Session", "Started", "Condition", "Mode", "Status", "Progress", "Events", ""].map((h) => el("th", {}, h)))),
+      el("tbody", {}, sessions.map((s) => el("tr", { class: `sessions__row sessions__row--${s.status}` },
+        el("td", {}, s.sessionId), el("td", {}, started(s.startedAt)), el("td", {}, s.condition), el("td", {}, s.mode),
+        el("td", {}, el("span", { class: `pill-status pill-status--${s.status}` }, STATUS[s.status] ?? s.status)),
+        el("td", {}, s.status === "running" ? `stage ${s.stageIndex + 1} of ${nStages}` : "–"), el("td", {}, String(s.nEvents)),
         el("td", { class: "sessions__actions" },
           s.status === "running" ? el("button", { class: "button button--small", type: "button", onclick: () => onResume(s.sessionId) }, "Resume") : null,
           el("button", { class: "button button--small", type: "button", onclick: () => exportAll(store.load(s.sessionId)) }, "Export"),
@@ -77,7 +84,7 @@ function sessionsPanel(onResume) {
               if (e.currentTarget.dataset.confirm !== "1") { e.currentTarget.dataset.confirm = "1"; e.currentTarget.textContent = "Confirm delete"; return; }
               store.remove(s.sessionId); renderHome();
             },
-          }, "Delete")))))));
+          }, "Delete"))))))));
 }
 
 function setupForm(protocol, surveys) {
@@ -168,7 +175,7 @@ async function renderHome() {
         el("p", { class: "eyebrow mono" }, "Details"),
         el("h2", { class: "h2" }, "Protocol and operating notes")),
       el("div", { class: "home-grid" }, sessionAhead(protocol, minutes), goodToKnow()),
-      sessionsPanel(resume))));
+      sessionsPanel(resume, protocol.stages.length))));
   mount(app, topbar(), page, platformFooter());
   stackSections(page);
 }
