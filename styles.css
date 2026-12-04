@@ -146,7 +146,7 @@ body[data-light="blue"] .hero__glow { background: radial-gradient(55% 45% at 50%
 .stat__l { color: var(--fog-3); font-size: 0.88rem; }
 
 /* Sections */
-.section { padding: clamp(4.5rem, 9vw, 7.5rem) 0; }
+.section { padding: clamp(5.75rem, 9vw, 7.5rem) 0 clamp(4.5rem, 9vw, 7.5rem); }
 .section--band { background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(255, 255, 255, 0.008)); }
 .section--slim { padding: clamp(3rem, 6vw, 4.5rem) 0; }
 
@@ -242,7 +242,14 @@ body[data-light="blue"] .hero__glow { background: radial-gradient(55% 45% at 50%
   background: linear-gradient(transparent, #fff 15%, #fff 85%, transparent); box-shadow: 0 0 12px 2px rgba(124, 240, 255, 0.6); animation: playhead 16s linear infinite; }
 @keyframes playhead { from { left: 0; } to { left: 100%; } }
 .aligned figcaption { margin-top: 0.8rem; font-size: 0.68rem; color: var(--fog-3); letter-spacing: 0.03em; }
-@media (max-width: 640px) { .aligned { padding: 1rem 0.8rem 0.8rem; } .aligned__grid { grid-template-columns: 7.5rem 1fr; } }
+@media (max-width: 640px) {
+  .aligned { padding: 1rem 0.8rem 0.8rem; }
+  .aligned__grid { min-width: 0; grid-template-columns: 5.4rem 1fr; column-gap: 0.6rem; }
+  .aligned__name b { font-size: 0.74rem; line-height: 1.2; }
+  .aligned__name span { display: none; }
+  .aligned__ph { font-size: 0.62rem; padding: 0 0.2rem; }
+  .aligned__ph:not(.aligned__ph--task1):not(.aligned__ph--task2) b { visibility: hidden; }
+}
 
 /* Problem flow */
 .flow { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 1rem; counter-reset: f; }
