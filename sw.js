@@ -1,5 +1,5 @@
 // Offline support: pre-cache the application and small assets; cache large audio on first use.
-const CACHE = "neurosync-platform-v2.0.0-14";
+const CACHE = "neurosync-platform-v2.0.0-15";
 const CORE = [
   "./", "index.html", "styles.css", "manifest.webmanifest",
   "app/main.js", "app/info.js", "app/project.js", "app/platform-page.js", "app/viz.js",

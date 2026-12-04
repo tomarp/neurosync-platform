@@ -479,14 +479,18 @@ body[data-light="blue"] .hero__glow { background: radial-gradient(55% 45% at 50%
 .strip__seg--timer { background: var(--signal); opacity: 0.75; }
 .strip__seg--trials { background: var(--signal-2); opacity: 0.85; }
 .strip__seg--survey { background: #ffb86b; opacity: 0.75; }
-.unfinished { list-style: none; margin: 0.2rem 0; padding: 0; display: grid; gap: 0.35rem; max-height: 9.5rem; overflow-y: auto; }
-.unfinished li { display: flex; align-items: center; gap: 0.8rem; padding: 0.35rem 0.5rem; border-radius: 9px; border: 1px solid rgba(255, 184, 107, 0.35); background: rgba(255, 184, 107, 0.06); }
-.unfinished__id { font-size: 0.8rem; color: var(--fog); overflow-wrap: anywhere; }
-.unfinished__at { font-size: 0.78rem; color: var(--fog-3); margin-right: auto; white-space: nowrap; }
 .console__nav { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.1rem; }
 .console__nav .btn:disabled { opacity: 0.45; cursor: default; }
 .count { min-width: 1.4rem; padding: 0 0.35rem; border-radius: 999px; background: rgba(255, 255, 255, 0.08); font-size: 0.75rem; text-align: center; }
 .btn:hover .ic--down, .console__nav .btn:hover .ic { transform: translateY(2px); }
+.rec-group { margin-top: 1.6rem; }
+.rec-group__title { display: flex; align-items: center; gap: 0.6rem; font-size: 1rem; font-weight: 500; color: var(--fog); margin: 0 0 0.6rem; }
+.rec-empty { margin: 0; padding: 1rem 1.1rem; border-radius: 12px; border: 1px dashed var(--line-2); color: var(--fog-3); font-size: 0.92rem; }
+#recordings .table-scroll { border: 1px solid var(--line); border-radius: 14px; background: rgba(255, 255, 255, 0.02); }
+#recordings table.sessions th { font-weight: 500; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--fog-3); padding: 0.7rem 0.8rem; }
+#recordings table.sessions td { padding: 0.65rem 0.8rem; vertical-align: middle; }
+#recordings table.sessions tr:last-child td { border-bottom: 0; }
+#recordings .sessions__actions { justify-content: flex-end; flex-wrap: nowrap; }
 .link-btn { padding: 0; border: 0; background: none; font: inherit; color: var(--fog-2); text-decoration: underline; cursor: pointer; }
 .link-btn:hover { color: var(--fog); }
 .table-scroll { overflow-x: auto; }

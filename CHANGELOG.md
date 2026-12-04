@@ -13,11 +13,11 @@
   tracker shows where the reader is (a rail in the left margin with a marker that glides from
   section to section, a floating section menu on phones), and `#/project/<section>`
   links open the page at a section. The header holds only the Project | Platform toggle.
-  The platform page has two stacked panels: the session console (setup form with Record
-  session and Quick demo; a status board with local time and time-of-day stratum, every
-  unfinished session with Resume, the protocol and session shortcuts), then the protocol
-  stages, operating notes and the saved sessions (start time, status, progress; every
-  session can be exported until deleted). Study sessions and demos open in full
+  The platform page has three stacked panels: New recording (setup form with Record
+  session and Quick demo; local time and time-of-day stratum, protocol summary, shortcuts,
+  a prompt when recordings are unfinished), Recordings (unfinished sessions with Resume,
+  finished sessions; every session can be exported until deleted) and Details (protocol
+  stages and operating notes). Study sessions and demos open in full
   screen; running sessions have the full-screen control and, in a demo, Exit demo in the
   top-right corner. The data section shows the four streams
   on one session timeline and redrawn, animated stream visuals (illustrative only). Geist and Geist Mono typefaces are self-hosted (SIL OFL 1.1, `fonts/`).
