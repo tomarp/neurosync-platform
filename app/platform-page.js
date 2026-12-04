@@ -48,8 +48,7 @@ export function consolePanel(version, form, { onDemo, unfinished, onResume }) {
           el("button", { type: "button", class: "btn btn--line", onclick: () => scrollToId("details") }, "Details", chevronDown())),
         unfinished.length ? el("div", { class: "resume", role: "status" },
           el("span", {}, unfinished.length === 1 ? "An unfinished session is stored in this browser." : `${unfinished.length} unfinished sessions are stored in this browser.`),
-          el("button", { type: "button", class: "btn btn--solid btn--sm", onclick: () => onResume(unfinished[0].sessionId) }, `Resume ${unfinished[0].sessionId}`)) : null,
-        el("p", { class: "console__facts mono" }, "Full screen during sessions · works offline · data stored locally until exported")),
+          el("button", { type: "button", class: "btn btn--solid btn--sm", onclick: () => onResume(unfinished[0].sessionId) }, `Resume ${unfinished[0].sessionId}`)) : null),
       form));
 }
 

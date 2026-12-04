@@ -102,7 +102,8 @@ function setupForm(protocol, surveys) {
         .map((label, i) => el("label", { class: "option" }, el("input", { type: "checkbox", name: `check${i}`, value: label }), el("span", {}, label)))),
     error,
     el("div", { class: "actions" },
-      el("button", { class: "button button--primary", type: "submit", name: "mode", value: "study" }, "Start session"),
+      el("button", { class: "button button--primary button--live", type: "submit", name: "mode", value: "study" },
+        el("span", { class: "live-dot", "aria-hidden": "true" }), "Start session"),
       // Quick demo is started from the console; this hidden submitter carries the mode.
       el("button", { class: "button", type: "submit", name: "mode", value: "demo", formnovalidate: true, hidden: true, tabindex: -1 }, "Quick demo")));
 
@@ -210,12 +211,10 @@ function run(record, protocol, surveys, fromIndex, resumed) {
 }
 
 /** Shown during a demo: says it is a demo and offers a way out. */
-/** Top-right controls of a running session: the demo badge with its exit, and full screen. */
+/** Top-right controls of a running session: Exit demo (demos only) and full screen. */
 function runControls(demo) {
   return el("div", { class: "run-controls", role: "region", "aria-label": "Session controls" },
-    demo ? el("div", { class: "demo-bar" },
-      el("span", { class: "demo-bar__tag" }, "Demo"),
-      el("button", { type: "button", class: "demo-bar__exit", onclick: exitDemo }, "Exit demo")) : null,
+    demo ? el("button", { type: "button", class: "demo-exit", onclick: exitDemo }, "Exit demo") : null,
     fullscreenButton("fs-corner"));
 }
 

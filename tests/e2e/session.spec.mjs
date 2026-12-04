@@ -140,7 +140,7 @@ test("a demo can be left at any time", async ({ page }) => {
   await page.getByRole("button", { name: "Quick demo" }).click();
   await expect(page.locator(".demo-bar")).toBeVisible();
   await expect(page.locator(".run-controls .fs-corner")).toBeVisible();
-  await expect(page.locator(".run-controls .demo-bar")).toHaveText(/Demo\s*Exit demo/);
+  await expect(page.locator(".run-controls button")).toHaveText(["Exit demo", /full screen/i]);
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByRole("heading", { name: "Entry survey" })).toBeVisible();
   await page.getByRole("button", { name: "Exit demo" }).click();
