@@ -64,7 +64,7 @@ function clockCard(session) {
 }
 
 /** First panel, dedicated to starting a recording: the setup form, with the context an operator needs beside it. */
-export function consolePanel(version, form, { protocol, minutes, sessions }) {
+export function consolePanel(version, form, { protocol, sessions }) {
   const stages = protocol.stages.filter((s) => s.type !== "end");
   const unfinished = sessions.filter((s) => s.status === "running").length;
   const key = (k) => el("kbd", {}, k);
@@ -83,11 +83,11 @@ export function consolePanel(version, form, { protocol, minutes, sessions }) {
           clockCard(protocol.session),
           el("div", { class: "stat-card" },
             el("span", { class: "stat-card__lbl mono" }, "Protocol"),
-            el("span", { class: "stat-card__big mono" }, `≈ ${minutes} min`),
+            el("span", { class: "stat-card__title" }, protocol.title),
             el("span", { class: "strip", "aria-hidden": "true" }, stages.map((s) => el("i", {
               class: `strip__seg strip__seg--${s.type}`, style: `flex-grow:${stageWeight(s)}`, title: s.title,
             }))),
-            el("span", { class: "stat-card__sub" }, `${stages.length} stages, plus self-paced surveys`)),
+            el("span", { class: "stat-card__sub mono" }, `${protocol.id} · v${protocol.version} · ${stages.length} stages`)),
           el("div", { class: "stat-card stat-card--wide" },
             el("span", { class: "stat-card__lbl mono" }, "During a recording"),
             el("span", { class: "keys" },
@@ -105,10 +105,10 @@ const chevronDown = () => svg("svg", { viewBox: "0 0 16 16", "aria-hidden": "tru
   svg("path", { d: "M4 6.5l4 4 4-4", fill: "none", stroke: "currentColor", "stroke-width": 1.6, "stroke-linecap": "round", "stroke-linejoin": "round" }));
 
 /** The session ahead: stages and durations, read from the protocol. */
-export function sessionAhead(protocol, timedMinutes) {
+export function sessionAhead(protocol) {
   const stages = protocol.stages.filter((s) => s.type !== "end");
   return el("div", { class: "journey", "aria-label": "Protocol stages" },
-    el("p", { class: "journey__head mono" }, el("span", {}, "Protocol stages"), el("span", {}, `≈ ${timedMinutes} min + surveys`)),
+    el("p", { class: "journey__head mono" }, el("span", {}, "Protocol stages"), el("span", {}, `${stages.length} stages · fixed order`)),
     el("ol", {}, stages.map((s, i) => el("li", { class: `journey__step journey__step--${s.type}` },
       el("span", { class: "journey__n mono" }, String(i + 1).padStart(2, "0")),
       el("span", { class: "journey__dot", "aria-hidden": "true" }),
