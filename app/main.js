@@ -59,15 +59,22 @@ const topbar = () => siteNav("platform");
 const shell = (...children) => el("main", { class: "site site--platform" }, el("div", { class: "wrap wrap--top" }, children));
 const platformFooter = () => siteFooter(APP.version, { compact: true });
 
-function sessionsPanel(onResume) {
+const STATUS = { running: "unfinished", completed: "completed", aborted: "aborted" };
+
+/** Every session stored in this browser. Each one can be exported; unfinished ones can also be resumed. */
+function sessionsPanel(onResume, nStages) {
   const sessions = store.list();
   if (sessions.length === 0) return null;
-  return el("section", { class: "panel" },
-    el("h2", {}, "Sessions in this browser"),
-    el("table", { class: "sessions" },
-      el("thead", {}, el("tr", {}, ["Session", "Condition", "Mode", "Status", "Events", ""].map((h) => el("th", {}, h)))),
-      el("tbody", {}, sessions.map((s) => el("tr", {},
-        el("td", {}, s.sessionId), el("td", {}, s.condition), el("td", {}, s.mode), el("td", {}, s.status), el("td", {}, String(s.nEvents)),
+  const started = (iso) => (iso ? new Date(iso).toLocaleString(undefined, { dateStyle: "short", timeStyle: "short" }) : "");
+  return el("section", { class: "panel", id: "saved-sessions" },
+    el("h2", {}, "Recorded sessions"),
+    el("p", { class: "note" }, "Sessions stay here until you delete them. Export writes the session record and its event, trial and survey tables."),
+    el("div", { class: "table-scroll" }, el("table", { class: "sessions" },
+      el("thead", {}, el("tr", {}, ["Session", "Started", "Condition", "Mode", "Status", "Progress", "Events", ""].map((h) => el("th", {}, h)))),
+      el("tbody", {}, sessions.map((s) => el("tr", { class: `sessions__row sessions__row--${s.status}` },
+        el("td", {}, s.sessionId), el("td", {}, started(s.startedAt)), el("td", {}, s.condition), el("td", {}, s.mode),
+        el("td", {}, el("span", { class: `pill-status pill-status--${s.status}` }, STATUS[s.status] ?? s.status)),
+        el("td", {}, s.status === "running" ? `stage ${s.stageIndex + 1} of ${nStages}` : "–"), el("td", {}, String(s.nEvents)),
         el("td", { class: "sessions__actions" },
           s.status === "running" ? el("button", { class: "button button--small", type: "button", onclick: () => onResume(s.sessionId) }, "Resume") : null,
           el("button", { class: "button button--small", type: "button", onclick: () => exportAll(store.load(s.sessionId)) }, "Export"),
@@ -77,7 +84,7 @@ function sessionsPanel(onResume) {
               if (e.currentTarget.dataset.confirm !== "1") { e.currentTarget.dataset.confirm = "1"; e.currentTarget.textContent = "Confirm delete"; return; }
               store.remove(s.sessionId); renderHome();
             },
-          }, "Delete")))))));
+          }, "Delete"))))))));
 }
 
 function setupForm(protocol, surveys) {
@@ -102,9 +109,9 @@ function setupForm(protocol, surveys) {
         .map((label, i) => el("label", { class: "option" }, el("input", { type: "checkbox", name: `check${i}`, value: label }), el("span", {}, label)))),
     error,
     el("div", { class: "actions" },
-      el("button", { class: "button button--primary", type: "submit", name: "mode", value: "study" }, "Start session"),
-      // Quick demo is started from the console; this hidden submitter carries the mode.
-      el("button", { class: "button", type: "submit", name: "mode", value: "demo", formnovalidate: true, hidden: true, tabindex: -1 }, "Quick demo")));
+      el("button", { class: "button button--primary button--live", type: "submit", name: "mode", value: "study" },
+        el("span", { class: "live-dot", "aria-hidden": "true" }), "Record session"),
+      el("button", { class: "button", type: "submit", name: "mode", value: "demo", formnovalidate: true }, "Quick demo")));
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -157,19 +164,18 @@ async function renderHome() {
     return;
   }
   const form = setupForm(protocol, surveys);
-  const runDemo = () => { const f = form.querySelector("form"); f.requestSubmit(f.querySelector('button[value="demo"]')); };
   const resume = (id) => resumeSession(id, protocol, surveys);
-  const unfinished = store.list().filter((s) => s.status === "running");
+  const sessions = store.list();
   const minutes = Math.round(timedDurationSeconds(protocol) / 60);
   // Two stacked panels: the session console, then everything else about running sessions.
   const page = el("main", { class: "site site--platform" },
-    consolePanel(APP.version, form, { onDemo: runDemo, unfinished, onResume: resume }),
+    consolePanel(APP.version, form, { protocol, minutes, sessions, onResume: resume }),
     el("section", { class: "sheet section section--band", id: "details" }, el("div", { class: "wrap" },
       el("div", { class: "s-head" },
         el("p", { class: "eyebrow mono" }, "Details"),
         el("h2", { class: "h2" }, "Protocol and operating notes")),
       el("div", { class: "home-grid" }, sessionAhead(protocol, minutes), goodToKnow()),
-      sessionsPanel(resume))));
+      sessionsPanel(resume, protocol.stages.length))));
   mount(app, topbar(), page, platformFooter());
   stackSections(page);
 }
@@ -210,12 +216,10 @@ function run(record, protocol, surveys, fromIndex, resumed) {
 }
 
 /** Shown during a demo: says it is a demo and offers a way out. */
-/** Top-right controls of a running session: the demo badge with its exit, and full screen. */
+/** Top-right controls of a running session: Exit demo (demos only) and full screen. */
 function runControls(demo) {
   return el("div", { class: "run-controls", role: "region", "aria-label": "Session controls" },
-    demo ? el("div", { class: "demo-bar" },
-      el("span", { class: "demo-bar__tag" }, "Demo"),
-      el("button", { type: "button", class: "demo-bar__exit", onclick: exitDemo }, "Exit demo")) : null,
+    demo ? el("button", { type: "button", class: "demo-exit", onclick: exitDemo }, "Exit demo") : null,
     fullscreenButton("fs-corner"));
 }
 

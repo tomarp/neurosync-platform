@@ -73,7 +73,7 @@ ambient lighting):
    full screen, with headphones.
 2. Start the recordings on the other devices (EEG, wearable sensors, camera).
 3. Enter the participant ID and lighting condition, tick the checklist, and
-   select **Start session**.
+   select **Record session** (or **Quick demo** to try every stage at ten times speed).
 4. At the end, select **Export all files**. Store the four files with the
    session's other recordings, then delete the session from the browser.
 

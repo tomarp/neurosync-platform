@@ -4,6 +4,7 @@
 import { el } from "./ui/dom.js";
 import { ext, scrollToId, svg } from "./ui/site.js";
 import { LINKS } from "./info.js";
+import { timeClusterFor } from "./core/time-cluster.js";
 
 const minutes = (s) => (s % 60 === 0 ? `${s / 60} min` : `${(s / 60).toFixed(1)} min`);
 
@@ -33,23 +34,84 @@ export function fullscreenButton(extraClass = "btn btn--line") {
   return button;
 }
 
-/** First panel: the session console. A short introduction beside the setup form, and a way back into unfinished sessions. */
-export function consolePanel(version, form, { onDemo, unfinished, onResume }) {
+/** Stage weights for the compact stage strip: timed stages by duration, others by a nominal width. */
+function stageWeight(stage) {
+  if (stage.type === "timer") return stage.seconds;
+  if (stage.type === "trials") return (stage.trials?.length ?? 0) * stage.trialSeconds;
+  if (stage.type === "survey") return 140;
+  return 40;
+}
+
+/** Local time in the protocol's time zone, with the time-of-day stratum it falls in; updates every second. */
+function clockCard(session) {
+  const zone = session.timezone || "UTC";
+  const time = el("span", { class: "stat-card__big mono" });
+  const stratum = el("span", { class: "stat-card__sub" });
+  const fmt = new Intl.DateTimeFormat("en-GB", { timeZone: zone, hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
+  const card = el("div", { class: "stat-card" }, el("span", { class: "stat-card__lbl mono" }, `Local time · ${zone}`), time, stratum);
+  const tick = () => {
+    if (card.dataset.started && !card.isConnected) { clearInterval(timer); return; }
+    card.dataset.started = "1";
+    const now = new Date();
+    time.textContent = fmt.format(now);
+    const id = timeClusterFor(now, session);
+    const c = (session.timeClusters ?? []).find((x) => x.id === id);
+    stratum.textContent = c ? `Stratum ${c.id} · ${c.label}` : "No time-of-day stratum";
+  };
+  const timer = setInterval(tick, 1000);
+  tick();
+  return card;
+}
+
+/** Sessions stored in this browser: every unfinished one with its own Resume, and how many finished ones can be exported. */
+function sessionsCard(sessions, nStages, onResume) {
+  const unfinished = sessions.filter((s) => s.status === "running");
+  const finished = sessions.length - unfinished.length;
+  return el("div", { class: `stat-card${unfinished.length ? " stat-card--wide" : ""}` },
+    el("span", { class: "stat-card__lbl mono" }, "Recorded sessions"),
+    el("span", { class: "stat-card__big mono" }, String(sessions.length)),
+    unfinished.length ? el("ul", { class: "unfinished" }, unfinished.map((s) => el("li", {},
+      el("span", { class: "unfinished__id mono" }, s.sessionId),
+      el("span", { class: "unfinished__at" }, `stage ${s.stageIndex + 1} of ${nStages}`),
+      el("button", { type: "button", class: "stat-card__action", onclick: () => onResume(s.sessionId) }, "Resume")))) : null,
+    el("span", { class: "stat-card__sub" },
+      sessions.length === 0 ? "None recorded yet" : `${unfinished.length} unfinished · ${finished} finished, `,
+      sessions.length ? el("button", { type: "button", class: "link-btn", onclick: () => scrollToId("saved-sessions") }, "export from the list") : null));
+}
+
+/** First panel: a status board for the operator beside the setup form. */
+export function consolePanel(version, form, { protocol, minutes, sessions, onResume }) {
+  const stages = protocol.stages.filter((s) => s.type !== "end");
+  const unfinished = sessions.filter((s) => s.status === "running");
+  const key = (k) => el("kbd", {}, k);
   return el("section", { class: "sheet sheet--first console", id: "console", dataset: { stack: "fit" } },
     el("div", { class: "welcome__glow", "aria-hidden": "true" }),
     el("div", { class: "wrap console__in" },
       el("div", { class: "welcome__text" },
         el("p", { class: "eyebrow mono" }, `NEUROSYNC experiment platform · v${version}`),
         el("h1", { class: "h1 welcome__title" }, "Session console"),
-        el("p", { class: "welcome__sub" }, "Enter the participant ID and lighting condition, confirm that every recording device is running, ",
-          "and start. Each stage is presented in a fixed order and timed, and every event and response is recorded with timestamps."),
-        el("div", { class: "cta-row" },
-          el("button", { type: "button", class: "btn btn--line", onclick: onDemo }, "Quick demo"),
-          el("button", { type: "button", class: "btn btn--line", onclick: () => scrollToId("details") }, "Details", chevronDown())),
-        unfinished.length ? el("div", { class: "resume", role: "status" },
-          el("span", {}, unfinished.length === 1 ? "An unfinished session is stored in this browser." : `${unfinished.length} unfinished sessions are stored in this browser.`),
-          el("button", { type: "button", class: "btn btn--solid btn--sm", onclick: () => onResume(unfinished[0].sessionId) }, `Resume ${unfinished[0].sessionId}`)) : null,
-        el("p", { class: "console__facts mono" }, "Full screen during sessions · works offline · data stored locally until exported")),
+        el("p", { class: "welcome__sub" }, "Register the participant, confirm that every recording device is running, and record. ",
+          "Stages run in a fixed order and every event is timestamped."),
+        el("div", { class: "board" },
+          clockCard(protocol.session),
+          sessionsCard(sessions, stages.length + 1, onResume),
+          el("div", { class: "stat-card stat-card--wide" },
+            el("span", { class: "stat-card__lbl mono" }, "Protocol"),
+            el("span", { class: "stat-card__title" }, protocol.title),
+            el("span", { class: "strip", "aria-hidden": "true" }, stages.map((s) => el("i", {
+              class: `strip__seg strip__seg--${s.type}`, style: `flex-grow:${stageWeight(s)}`, title: s.title,
+            }))),
+            el("span", { class: "stat-card__sub" }, `${stages.length} stages · about ${minutes} min timed, plus self-paced surveys`)),
+          el("div", { class: "stat-card stat-card--wide" },
+            el("span", { class: "stat-card__lbl mono" }, "During a session"),
+            el("span", { class: "keys" },
+              el("span", {}, key("Ctrl"), key("Shift"), key("O"), " operator panel"),
+              el("span", {}, key("1"), "–", key("3"), " answer a trial"),
+              el("span", {}, key("Esc"), " leave full screen")))),
+        el("div", { class: "console__nav" },
+          el("button", { type: "button", class: "btn btn--line btn--sm console__recordings", disabled: sessions.length === 0,
+            onclick: () => scrollToId("saved-sessions") }, "Recordings", el("span", { class: "count mono" }, String(sessions.length))),
+          el("button", { type: "button", class: "btn btn--line btn--sm console__details", onclick: () => scrollToId("details") }, "Details", chevronDown()))),
       form));
 }
 
