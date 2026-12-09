@@ -14,11 +14,17 @@ test("a full study session is recorded and exportable", async ({ page }) => {
   await page.goto("/?speed=0.01");
   await expect(page.getByRole("heading", { name: "New recording" })).toBeVisible();
 
-  // Setup rejects an invalid participant id.
-  await page.getByLabel("Participant ID").fill("X1");
-  await page.getByLabel("Lighting condition").selectOption("red");
+  // Setup names each missing or invalid field under the field itself.
   await page.getByRole("button", { name: "Record session" }).click();
-  await expect(page.locator(".form-error")).toContainText("participant ID");
+  await expect(page.locator("#pid-msg")).toContainText("Enter a participant ID");
+  await expect(page.locator("#cond-msg")).toContainText("Select the lighting condition");
+  await expect(page.getByLabel("Participant ID")).toHaveAttribute("aria-invalid", "true");
+  await page.getByLabel("Participant ID").fill("X1");
+  await expect(page.locator("#pid-msg")).toBeHidden();
+  await page.getByLabel("Lighting condition").selectOption("red");
+  await expect(page.locator("#cond-msg")).toBeHidden();
+  await page.getByRole("button", { name: "Record session" }).click();
+  await expect(page.locator("#pid-msg")).toContainText("Participant IDs look like");
 
   await page.getByLabel("Participant ID").fill("P99");
   await page.getByRole("button", { name: "Record session" }).click();
@@ -110,8 +116,10 @@ test("an unfinished session can be resumed after a reload", async ({ page }) => 
 
 test("the project page is the landing page and the header toggles between project and platform", async ({ page }) => {
   await page.goto("/");
-  // The header holds only the two page buttons.
-  await expect(page.locator(".nav a, .nav button")).toHaveCount(2);
+  // The header holds only the logo (a link to the project page) and the two page buttons.
+  await expect(page.locator(".nav a, .nav button")).toHaveCount(3);
+  await expect(page.locator(".page-toggle a")).toHaveCount(2);
+  await expect(page.getByRole("link", { name: "NEUROSYNC, project page" })).toBeVisible();
   await expect(page.locator(".page-toggle__item.is-active")).toHaveText("Project");
   await expect(page.getByRole("heading", { name: "One visit, seven steps, one fixed order" })).toBeVisible();
   // Session explorer: lighting switch and phase details.
@@ -124,6 +132,8 @@ test("the project page is the landing page and the header toggles between projec
   await expect(page.locator(".site-footer")).toContainText("101073357");
   await expect(page.locator(".site-footer")).not.toContainText("Denmark");
   await expect(page.locator("body")).not.toContainText("@unipg.it");
+  await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0);
+  await expect(page.locator(".site-footer .contact a")).toHaveCount(4);
   await page.locator(".page-toggle").getByRole("link", { name: "Platform" }).click();
   await expect(page).toHaveURL(/#\/platform$/);
   await expect(page.getByRole("heading", { name: "New recording" })).toBeVisible();

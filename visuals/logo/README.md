@@ -6,7 +6,8 @@
 | `neurosync-mark-maskable.svg` | Full-bleed symbol with safe-zone padding (maskable app icons) |
 | `neurosync-logo-dark.svg` | Horizontal logo for dark backgrounds |
 | `neurosync-logo-light.svg` | Horizontal logo for light backgrounds |
-| `neurosync-logo-compact-dark.svg`, `neurosync-logo-compact-light.svg` | Symbol and name without the tagline, for small sizes (site header) |
+| `neurosync-logo-compact-dark.svg`, `neurosync-logo-compact-light.svg` | Symbol and name without the tagline, for small sizes |
+| `neurosync-wordmark.svg` | NEUROSYNC lettering only, for dark backgrounds (site header, next to the symbol); cut from the compact logo |
 | `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png` | Raster app icons |
 | `../../docs/images/social-preview.png` | GitHub social preview (1280 × 640) |
 

@@ -36,49 +36,78 @@ export function scrollToId(id, instant = false) {
   window.scrollTo({ top: Math.max(0, top), behavior: smooth ? "smooth" : "auto" });
 }
 
+// Stacked sections. Every card fills the screen and stops at the top, under the floating header; the next card slides
+// over it while the covered card recedes (a little narrower and darker), with eased motion.
+const RECEDE = 0.05;                        // how much narrower the covered card becomes
+const ease = (t) => t * t * (3 - 2 * t);    // smoothstep
+
 /**
- * Stacked sections: each direct child of `container` with class "sheet" stays in place once fully read, and the next
- * one slides over it; the covered sheet recedes slightly (CSS reads --cover, 0 to 1). Sheets taller than the screen
- * scroll to their end first: their sticky top is the screen height minus their own height. Sheets with
- * data-stack="fit" scroll normally when they are taller than the screen.
+ * Stacked sections: each direct child of `container` with class "sheet" becomes a card that sticks at its place and
+ * fills the screen. Content longer than the card scrolls inside it (a spacer after the card gives the page the scroll
+ * distance); then the next card slides over it and the covered cards recede into the pile (CSS reads --dim).
+ * Sheets with data-stack="flow" are not cards and scroll normally (a form must never be covered while it is filled in).
  */
 export function stackSections(container) {
-  const sheets = [...container.children].filter((n) => n.classList.contains("sheet"));
+  const cards = [];
+  for (const sheet of [...container.children]) {
+    if (!sheet.classList.contains("sheet")) continue;
+    if (sheet.dataset.stack === "flow") { sheet.classList.add("sheet--flow"); continue; }
+    const inner = el("div", { class: "sheet__inner" });
+    inner.append(...sheet.childNodes);
+    sheet.append(inner);
+    const spacer = el("div", { class: "sheet-spacer", "aria-hidden": "true" });
+    sheet.after(spacer);
+    cards.push({ sheet, inner, spacer, top: 0, start: 0, extra: 0 });
+    sheet.classList.add("sheet--card");
+  }
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let frame = 0;
   function layout() {
+    for (const c of cards) {
+      const cs = getComputedStyle(c.sheet);
+      const content = c.inner.offsetHeight + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+      // the last card is only as tall as its content, so the footer follows it without an empty screen
+      const face = c === cards.at(-1) ? Math.min(innerHeight - c.top, Math.ceil(content)) : innerHeight - c.top;
+      c.sheet.style.top = `${c.top}px`;
+      c.sheet.style.height = `${face}px`;
+      c.extra = Math.max(0, Math.ceil(content - face));
+      c.spacer.style.height = `${c.extra}px`;
+    }
+    // document position at which each card has arrived at its place (its content starts there)
     let y = container.getBoundingClientRect().top + scrollY;
+    const cardOf = new Map(cards.map((c) => [c.sheet, c]));
     for (const child of container.children) {
-      if (child.classList.contains("sheet")) {
-        natural.set(child, y);
-        // A sheet marked data-stack="fit" (a form, say) only stays in place when it fits the screen, so the next
-        // sheet can never cover part of it.
-        const flow = child.dataset.stack === "fit" && child.offsetHeight > innerHeight;
-        child.classList.toggle("sheet--flow", flow);
-        child.style.top = flow ? "" : `${Math.min(0, innerHeight - child.offsetHeight)}px`;
-      }
+      const c = cardOf.get(child);
+      if (c) { c.start = y - c.top; natural.set(child, c.start); } else if (child.classList.contains("sheet")) natural.set(child, y);
       y += child.offsetHeight;
     }
     paint();
   }
   function paint() {
     frame = 0;
-    if (!container.isConnected) { removeEventListener("scroll", schedule); removeEventListener("resize", onResize); observer.disconnect(); return; }
-    sheets.forEach((sheet, i) => {
-      const next = sheets[i + 1];
-      // The covered sheet starts to recede once the next one has risen past 60% of the screen height, so text stays
-      // crisp while the next section only peeks in.
-      const start = innerHeight * 0.6;
-      const p = next ? Math.min(1, Math.max(0, (start - (natural.get(next) - scrollY)) / start)) : 0;
-      const value = p.toFixed(3);
-      if (sheet.style.getPropertyValue("--cover") !== value) sheet.style.setProperty("--cover", value);
+    if (!container.isConnected) { removeEventListener("scroll", schedule); removeEventListener("resize", layout); observer.disconnect(); return; }
+    // arrival of each card: 0 while it is in the lower part of the screen, 1 once it sits at its place
+    const arrive = cards.map((c) => {
+      const y = c.start + c.top - scrollY;
+      const from = innerHeight * 0.75;
+      return Math.min(1, Math.max(0, (from - y) / Math.max(1, from - c.top)));
+    });
+    cards.forEach((c, i) => {
+      const inside = Math.min(c.extra, Math.max(0, scrollY - c.start));
+      c.inner.style.transform = inside ? `translate3d(0, ${-inside}px, 0)` : "";
+      const next = !still && i + 1 < cards.length ? ease(arrive[i + 1]) : 0;   // the card sliding over this one
+      const hidden = i + 2 < cards.length && arrive[i + 2] >= 1;               // covered for good by two cards
+      c.sheet.style.transform = next ? `translate3d(0, 0, 0) scale(${(1 - next * RECEDE).toFixed(4)})` : "";
+      c.sheet.style.visibility = hidden ? "hidden" : "";
+      const dim = next.toFixed(3);
+      if (c.sheet.style.getPropertyValue("--dim") !== dim) c.sheet.style.setProperty("--dim", dim);
     });
   }
   function schedule() { if (!frame) frame = requestAnimationFrame(paint); }
-  function onResize() { layout(); }
   const observer = new ResizeObserver(() => layout());
-  sheets.forEach((s) => observer.observe(s));
+  cards.forEach((c) => observer.observe(c.inner));
   addEventListener("scroll", schedule, { passive: true });
-  addEventListener("resize", onResize);
+  addEventListener("resize", layout);
   layout();
 }
 
@@ -121,15 +150,32 @@ export function liveMark(size = 220) {
     svg("circle", { cx: c, cy: c, r: 6, fill: "#fff" }));
 }
 
-/** Floating header: the NEUROSYNC name and the Project | Platform toggle, nothing else. */
+// Line icons of the two halves of the site (stroke follows the text colour).
+const TAB_ICON = {
+  // laboratory flask: the research project
+  project: () => svg("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" },
+    svg("path", { d: "M9 3h6M10 3v6.2L4.6 18.4A1.8 1.8 0 0 0 6.2 21h11.6a1.8 1.8 0 0 0 1.6-2.6L14 9.2V3" }), svg("path", { d: "M7.2 15h9.6" })),
+  // screen with a play button: the running platform
+  platform: () => svg("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" },
+    svg("rect", { x: 2.5, y: 4, width: 19, height: 13, rx: 2.2 }), svg("path", { d: "M8 21h8M12 17v4" }), svg("path", { d: "m10.2 8.3 4.3 2.2-4.3 2.2z" })),
+};
+
+/** Full logo (footer): the mark, NEUROSYNC and the project name, as in the master logo. */
+export function lockup() {
+  return el("a", { class: "lockup", href: "#/project", "aria-label": `NEUROSYNC: ${PROJECT_FULL}, project page` },
+    el("img", { class: "lockup__img", src: "visuals/logo/neurosync-logo-dark.svg", alt: `NEUROSYNC: ${PROJECT_FULL}`, width: 287, height: 68 }));
+}
+
+/** Floating header: the NEUROSYNC logo and the Project | Platform switch, nothing else. */
 export function siteNav(page) {
   const tab = (id, label) => el("a", {
     class: `page-toggle__item${page === id ? " is-active" : ""}`, href: `#/${id}`, "aria-current": page === id ? "page" : null,
-  }, label);
+  }, el("span", { class: "page-toggle__ic" }, TAB_ICON[id]()), el("span", {}, label));
   return el("header", { class: "nav" },
-    el("span", { class: "nav__brand" },
-      el("img", { src: "visuals/logo/neurosync-mark.svg", alt: "", width: 38, height: 38 }),
-      el("span", { class: "nav__word" }, "NEURO", el("b", {}, "SYNC"))),
+    el("a", { class: "nav__brand", href: "#/project", "aria-label": "NEUROSYNC, project page" },
+      el("img", { class: "nav__mark", src: "visuals/logo/neurosync-mark.svg", alt: "", width: 40, height: 40 }),
+      el("img", { class: "nav__wordmark", src: "visuals/logo/neurosync-wordmark.svg", alt: "", width: 164, height: 20 }),
+      el("span", { class: "sr-only" }, "NEUROSYNC")),
     el("nav", { class: "page-toggle", "aria-label": "Site pages" }, tab("project", "Project"), tab("platform", "Platform")));
 }
 
@@ -283,6 +329,29 @@ export function revealOnScroll(root) {
   items.forEach((n) => io.observe(n));
 }
 
+// Contact icons (ORCID, LinkedIn, Telegram, GitHub). No e-mail address is shown on the site.
+const CONTACT_ICON = {
+  orcid: () => svg("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }, svg("circle", { cx: 12, cy: 12, r: 12, fill: "#A6CE39" }),
+    svg("path", { fill: "#fff", d: "M8.2 17.6H6.7V7.4h1.5v10.2Zm-.75-11.6a.98.98 0 1 1 0-1.96.98.98 0 0 1 0 1.96ZM10.3 7.4h4c3.8 0 5.5 2.7 5.5 5.1 0 2.6-2.1 5.1-5.5 5.1h-4V7.4Zm1.5 8.8h2.4c3.4 0 4.1-2.6 4.1-3.7 0-1.9-1.2-3.7-4.2-3.7h-2.3v7.4Z" })),
+  linkedin: () => svg("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }, svg("path", { fill: "currentColor",
+    d: "M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.22.79 24 1.77 24h20.45c.98 0 1.78-.78 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z" })),
+  telegram: () => svg("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }, svg("path", { fill: "currentColor",
+    d: "M21.94 4.3 18.9 18.63c-.23 1.01-.83 1.26-1.68.79l-4.64-3.42-2.24 2.15c-.25.25-.46.46-.94.46l.33-4.73 8.6-7.77c.37-.33-.08-.52-.58-.19L7.12 12.6 2.54 11.17c-1-.31-1.01-1 .21-1.48L20.6 2.8c.83-.3 1.55.2 1.34 1.5Z" })),
+  github: () => svg("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }, svg("path", { fill: "currentColor",
+    d: "M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z" })),
+};
+
+/** Contact links as rows of icon and service name. */
+export function contactRows() {
+  const row = (kind, href, label, title) => el("li", {},
+    ext(href, [el("span", { class: `contact__ic contact__ic--${kind}` }, CONTACT_ICON[kind]()), el("span", {}, label)], { class: "contact__row", title }));
+  return el("ul", { class: "contact" },
+    row("orcid", `https://orcid.org/${AUTHOR.orcid}`, "ORCID", `ORCID ${AUTHOR.orcid}`),
+    row("linkedin", AUTHOR.linkedin, "LinkedIn", "LinkedIn"),
+    row("telegram", AUTHOR.telegram, "Telegram", "Telegram (@tomarp)"),
+    row("github", AUTHOR.github, "GitHub", "GitHub"));
+}
+
 /** Site footer. The compact form (platform page) keeps the funding acknowledgement and drops the link columns. */
 export function siteFooter(version, { compact = false } = {}) {
   const col = (title, ...items) => el("div", { class: "f-col" }, el("h4", { class: "mono" }, title), el("ul", {}, items.map((i) => el("li", {}, i))));
@@ -299,14 +368,11 @@ export function siteFooter(version, { compact = false } = {}) {
         el("p", { class: "mono" }, "Developed at the University of Perugia within the MuSIC doctoral network"), partnerLogos(),
         el("p", { class: "f-funding" }, FUNDING)),
       el("div", { class: "f-grid" },
-        el("div", { class: "f-brand" },
-          el("img", { src: "visuals/logo/neurosync-logo-dark.svg", alt: `NEUROSYNC: ${PROJECT_FULL}`, class: "f-logo" }),
-          el("p", {}, AUTHOR.affiliation)),
-        col("Project", projectLink("top", "Overview"), ext(LINKS.protocol, "Protocol"), ext(LINKS.dataset, "Dataset"),
-          projectLink("publications", "Publications"), ext(LINKS.project, "Code and results")),
-        col("Platform", el("a", { href: "#/platform" }, "Run a session"), ext(LINKS.source, "Source code"), ext(LINKS.software, "Zenodo archive"),
-          ext(`${LINKS.source}/blob/main/docs/protocol-format.md`, "Protocol format")),
-        col("Contact", projectLink("team", "Team and affiliation"),
-          ext(`https://orcid.org/${AUTHOR.orcid}`, "ORCID"), ext(AUTHOR.github, "GitHub"), ext(AUTHOR.linkedin, "LinkedIn"))),
+        el("div", { class: "f-brand" }, lockup()),
+        col("Project", projectLink("top", "Overview"), ext(LINKS.dataset, "Dataset"), ext(LINKS.protocol, "Protocol"),
+          projectLink("publications", "Publications"), projectLink("team", "Team"), ext(LINKS.project, "Code and results")),
+        col("Platform", el("a", { href: "#/platform" }, "New recording"), ext(LINKS.source, "Source code"), ext(LINKS.software, "Zenodo archive"),
+          ext(`${LINKS.source}/blob/main/docs/protocol-format.md`, "Protocol format"), ext(`${LINKS.source}/blob/main/docs/data-format.md`, "Data format")),
+        el("div", { class: "f-col" }, el("h4", { class: "mono" }, "Contact"), contactRows())),
       bottom));
 }

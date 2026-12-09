@@ -68,7 +68,7 @@ export function consolePanel(version, form, { protocol, sessions }) {
   const stages = protocol.stages.filter((s) => s.type !== "end");
   const unfinished = sessions.filter((s) => s.status === "running").length;
   const key = (k) => el("kbd", {}, k);
-  return el("section", { class: "sheet sheet--first console", id: "console", dataset: { stack: "fit" } },
+  return el("section", { class: "sheet sheet--first console", id: "console", dataset: { stack: "flow" } },
     el("div", { class: "welcome__glow", "aria-hidden": "true" }),
     el("div", { class: "wrap console__in" },
       el("div", { class: "welcome__text" },

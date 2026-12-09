@@ -16,6 +16,16 @@ const head = (kicker, title, lead) => el("div", { class: "s-head rv" },
 
 const fmt = (s) => (s === null ? "self-paced" : s >= 60 ? `${s / 60} min` : `${s} s`);
 
+/** "NEUROphysiological SYNChronization in …" with the letters of the acronym highlighted. */
+function acronym(full) {
+  const caps = { Neurophysiological: 5, Synchronization: 4 };
+  return full.split(" ").flatMap((w, i) => {
+    const sp = i ? " " : "";
+    const n = caps[w];
+    return n ? [sp, el("b", {}, w.slice(0, n)), w.slice(n)] : [sp + w];
+  });
+}
+
 /** Interactive session timeline with a lighting switch. */
 function sessionExplorer() {
   let light = "red";
@@ -93,10 +103,13 @@ export function projectPage() {
       el("div", { class: "hero__glow", "aria-hidden": "true" }),
       el("div", { class: "hero__in wrap" },
         el("div", { class: "hero__mark" }, liveMark(176)),
-        el("p", { class: "eyebrow mono" }, PROJECT_FULL),
-        el("h1", { class: "h1 hero__title" }, "Neurophysiological and subjective responses to ", el("span", { class: "grad" }, "multisensory indoor exposure")),
-        el("p", { class: "hero__sub" }, "Forty participants completed verbal and visuospatial tasks under red or blue ambient lighting with 10 Hz and 40 Hz ",
-          "binaural-beat audio. EEG, wrist physiology, video and questionnaires were recorded on one session timeline."),
+        el("p", { class: "eyebrow mono hero-kicker" }, acronym(PROJECT_FULL)),
+        el("p", { class: "hero-badges" }, ["Controlled laboratory study", "University of Perugia · February–March 2025", "Published protocol, data and code"]
+          .map((x) => el("span", { class: "hero-badge mono" }, x))),
+        el("h1", { class: "h1 hero__title" }, "Neurophysiological and subjective responses to ", el("span", { class: "grad" }, "chromatic lighting and binaural-beat audio")),
+        el("p", { class: "hero__sub" }, "A controlled experiment (40 adults, one session each) in which participants completed verbal and visuospatial tasks ",
+          "under red or blue ambient lighting, assigned between participants, with 10 Hz and 40 Hz binaural-beat background audio in a fixed order. ",
+          "EEG, wrist physiology, video and questionnaires were recorded on a common session timeline."),
         el("div", { class: "cta-row" },
           el("button", { type: "button", class: "btn btn--solid", onclick: () => scrollToId("study") }, "Explore the study", arrow()),
           el("a", { class: "btn btn--line", href: "#/platform" }, "Open the platform", arrow())),

@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- Website refresh, in line with the sister project SYNAPSE (synapse.ptomar.com):
+  - Header: the NEUROSYNC mark and lettering from the master logo (`visuals/logo/neurosync-wordmark.svg`), linked to the
+    project page; the Project | Platform switch has two equal segments with line icons and sizes for phones.
+  - Project page hero: the project name with the letters of the acronym highlighted, study badges, and a headline and
+    summary that state the design (40 adults, lighting assigned between participants, audio in a fixed order).
+  - Stacked sections: each section is a card that fills the screen under the header; longer content scrolls inside the
+    card, and the covered card narrows and darkens with eased motion as the next one slides over it.
+  - Footer: the full logo, Project and Platform links without repetition, and contact links as icon rows (ORCID,
+    LinkedIn, Telegram, GitHub; still no e-mail address on the site).
+  - New recording: a message under the participant ID and lighting fields says what is missing or malformed, and the
+    field is marked; Quick demo still starts at once.
 - Full name: NEUROSYNC experiment platform: multisensory experiments in the browser.
   NEUROSYNC stands for Neurophysiological Synchronization in Multisensory Environments.
 - Offline cache renewed so returning browsers load the renamed pages.
