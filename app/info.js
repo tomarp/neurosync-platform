@@ -10,6 +10,7 @@ export const AUTHOR = {
   orcid: "0000-0002-5168-5471",
   github: "https://github.com/tomarp",
   linkedin: "https://www.linkedin.com/in/tomarp/",
+  telegram: "https://t.me/tomarp",
 };
 
 export const PEOPLE = [

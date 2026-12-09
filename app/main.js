@@ -109,13 +109,24 @@ function setupForm(protocol, surveys) {
   const now = new Date();
   const error = el("p", { class: "form-error", role: "alert" });
   const cluster = timeClusterFor(now, s);
+  // Required fields of a recorded session: a message under the field says what is missing (a demo needs neither).
+  const pid = el("input", { name: "participantId", required: true, placeholder: s.participantIdExample ?? "", autocomplete: "off",
+    "aria-describedby": "pid-msg" });
+  const cond = el("select", { name: "condition", required: true, "aria-describedby": "cond-msg" },
+    el("option", { value: "" }, "Select…"),
+    s.conditions.map((c) => el("option", { value: c.id }, c.label)));
+  const pidMsg = el("span", { class: "field-error", id: "pid-msg", hidden: true });
+  const condMsg = el("span", { class: "field-error", id: "cond-msg", hidden: true });
+  const flag = (field, msg, text) => {
+    field.classList.toggle("is-invalid", Boolean(text));
+    if (text) field.setAttribute("aria-invalid", "true"); else field.removeAttribute("aria-invalid");
+    msg.textContent = text; msg.hidden = !text;
+  };
+  pid.addEventListener("input", () => flag(pid, pidMsg, ""));
+  cond.addEventListener("change", () => flag(cond, condMsg, ""));
   const form = el("form", { class: "setup", novalidate: true },
-    el("label", {}, "Participant ID",
-      el("input", { name: "participantId", required: true, placeholder: s.participantIdExample ?? "", autocomplete: "off" })),
-    el("label", {}, "Lighting condition",
-      el("select", { name: "condition", required: true },
-        el("option", { value: "" }, "Select…"),
-        s.conditions.map((c) => el("option", { value: c.id }, c.label)))),
+    el("label", {}, "Participant ID", pid, pidMsg),
+    el("label", {}, "Lighting condition", cond, condMsg),
     (s.timeClusters ?? []).length ? el("label", {}, "Time-of-day stratum",
       el("select", { name: "timeCluster" },
         s.timeClusters.map((c) => el("option", { value: c.id, selected: c.id === cluster }, `${c.id} (${c.label})`)))) : null,
@@ -141,11 +152,14 @@ function setupForm(protocol, surveys) {
       condition = condition || s.conditions[0].id;
     } else {
       const pattern = s.participantIdPattern ? new RegExp(s.participantIdPattern) : null;
-      if (!participantId || (pattern && !pattern.test(participantId))) {
-        error.textContent = `Enter a participant ID like ${s.participantIdExample ?? "P01"}.`;
-        return;
-      }
-      if (!condition) { error.textContent = "Select the lighting condition."; return; }
+      const example = s.participantIdExample ?? "P01";
+      const pidText = !participantId ? `Enter a participant ID (e.g. ${example}).`
+        : pattern && !pattern.test(participantId) ? `Participant IDs look like ${example}.` : "";
+      flag(pid, pidMsg, pidText);
+      flag(cond, condMsg, condition ? "" : "Select the lighting condition.");
+      error.textContent = "";
+      if (pidText) { pid.focus(); return; }
+      if (!condition) { cond.focus(); return; }
     }
     const checklist = [...form.querySelectorAll(".checklist input")].map((i) => ({ item: i.value, checked: i.checked }));
     startSession({
