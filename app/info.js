@@ -57,6 +57,8 @@ export const STUDIES = [
     venue: "Open Research Europe (Brief Report)", status: "In preparation" },
   { title: "NEUROSYNC: Multimodal auditory stimulation under chromatic ambient lighting: Experiment design and preliminary findings",
     venue: "52nd National Conference of the Italian Acoustical Association (AIA), Perugia, June 2026", status: "Presented" },
+  { title: "EEG response at the binaural-beat frequencies during cognitive work",
+    venue: "Analysis plan and code registered on Zenodo before the outcome was computed (doi:10.5281/zenodo.24889696)", status: "Pre-registered" },
 ];
 
 export const PARTNERS = [

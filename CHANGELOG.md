@@ -13,6 +13,9 @@
     LinkedIn, Telegram, GitHub; still no e-mail address on the site).
   - New recording: a message under the participant ID and lighting fields says what is missing or malformed, and the
     field is marked; Quick demo still starts at once.
+- Publications on the project page list the pre-registered beat-entrainment study (Zenodo, doi:10.5281/zenodo.24889696).
+- README in the style of the SYNAPSE platform: tagline and quick links, highlights, screenshots of the website
+  (`docs/screenshots/`), the NEUROSYNC session, and related resources.
 - Full name: NEUROSYNC experiment platform: multisensory experiments in the browser.
   NEUROSYNC stands for Neurophysiological Synchronization in Multisensory Environments.
 - Offline cache renewed so returning browsers load the renamed pages.
